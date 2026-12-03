@@ -1,0 +1,20 @@
+{
+  "name": "แจ้งตัดหญ้าพื้นที่สาธารณะ ทต.ท่าวังทอง",
+  "short_name": "แจ้งตัดหญ้า",
+  "description": "ระบบแจ้งตัดหญ้าพื้นที่สาธารณะ เทศบาลตำบลท่าวังทอง อ.เมืองพะเยา จ.พะเยา",
+  "lang": "th",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6FA",
+  "theme_color": "#1B3A6B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "แจ้งตัดหญ้า", "url": "./index.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "จัดการระบบ (เจ้าหน้าที่)", "url": "./admin.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<script>
+// รหัสส่งต่อเซสชันจากหน้าแรกมาทาง #h=... — อ่านแล้วลบออกจาก URL ทันที
+window.__HANDOFF=(function(){var m=location.hash.match(/[#&]h=([A-Za-z0-9-]{20,64})/);
+  if(m){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}return m[1];}return '';})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1B3A6B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="แจ้งตัดหญ้า">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="config.js"></script>
+<script src="gas-shim.js"></script>
+<script src="pwa.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--navy:#1B3A6B;--navy2:#2A4F8F;--gold:#C9A227;--green:#1E8E5A;--green2:#26A96B;
+--bg:#F4F6FA;--warn:#E08A00;--red:#C23B22;--line:#e2e7f0;--muted:#6b7488}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Sarabun','Noto Sans Thai',Tahoma,sans-serif}
+body{background:var(--bg);color:#1c2333;font-size:16px}
+.app{max-width:1180px;margin:0 auto;background:#fff;min-height:100vh;display:none}
+.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:12px 18px;
+display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:50}
+.top img{width:50px;height:50px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
+.top h1{font-size:18px;line-height:1.3}.top h1 small{display:block;font-size:13px;opacity:.8;font-weight:400}
+.who{margin-left:auto;text-align:right;font-size:14px}
+.who b{display:block}.who a{color:#FFE08A;cursor:pointer;font-size:13px;text-decoration:underline}
+.nav{display:flex;overflow-x:auto;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:78px;z-index:40}
+.nav button{flex:0 0 auto;padding:14px 20px;border:none;background:none;font-size:16px;font-weight:600;
+color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.nav button.on{color:var(--navy);border-bottom-color:var(--gold);background:#FAFBFE}
+.view{display:none;padding:20px}.view.on{display:block}
+h2{font-size:20px;color:var(--navy);margin-bottom:14px}
+h3{font-size:17px;color:var(--navy);margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.c{border-radius:14px;padding:16px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.c b{display:block;font-size:34px;line-height:1.1}.c span{font-size:14px;opacity:.92}
+.c1{background:linear-gradient(135deg,#8894a8,#9aa6ba)}
+.c2{background:linear-gradient(135deg,var(--warn),#F0A62B)}
+.c3{background:linear-gradient(135deg,#5B7FC7,#6F92D6)}
+.c4{background:linear-gradient(135deg,var(--green),var(--green2))}
+.c5{background:linear-gradient(135deg,var(--red),#D4543B)}
+.chart{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+.bars{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:10px;overflow-x:auto}
+.bar{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.bar .v{font-size:13px;font-weight:700;color:var(--navy)}
+.bar .fill{width:100%;background:linear-gradient(180deg,var(--navy2),var(--navy));border-radius:6px 6px 0 0;min-height:3px}
+.bar .lb{font-size:12px;color:var(--muted)}
+.tb{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+.tb th{background:var(--navy);color:#fff;padding:11px 10px;text-align:left;font-weight:600;white-space:nowrap}
+.tb td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tr:nth-child(even) td{background:#FAFBFE}
+.scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.badge{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.b1{background:#8894a8}.b2{background:var(--warn)}.b3{background:#5B7FC7}.b4{background:var(--green)}
+.b5{background:var(--red)}.b6{background:var(--navy2)}
+.btn{padding:8px 14px;border:none;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.bn{background:var(--navy);color:#fff}.bg{background:var(--green);color:#fff}
+.br{background:var(--red);color:#fff}.bw{background:var(--warn);color:#fff}
+.bo{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.big{padding:13px 22px;font-size:16px;border-radius:11px}
+.rowbtn{display:flex;gap:6px;flex-wrap:wrap}
+.bar-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters select,.filters input{padding:10px 12px;font-size:15px;border:2px solid #dfe5ef;border-radius:10px;background:#fff}
+.warnbox{background:#FFF6E0;border-left:5px solid var(--gold);border-radius:10px;padding:13px 16px;margin-bottom:14px;font-size:15px}
+.redbox{background:#FDECE8;border-left:5px solid var(--red);border-radius:10px;padding:13px 16px;margin-bottom:14px;font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.72);display:none;align-items:center;
+justify-content:center;padding:18px;z-index:900;overflow-y:auto}
+.modal.on{display:flex}
+.modal .in{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:520px;border-top:5px solid var(--gold);margin:auto}
+.modal h3{margin-top:0;text-align:center}
+label{display:block;font-weight:600;margin:14px 0 5px;color:var(--navy);font-size:15px}
+input,select,textarea{width:100%;padding:11px;font-size:16px;border:2px solid #dfe5ef;border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy)}
+.m-actions{display:flex;gap:10px;margin-top:20px}.m-actions button{flex:1}
+.load{text-align:center;padding:40px;color:var(--muted)}
+.spin{display:inline-block;width:32px;height:32px;border:4px solid #dfe5ef;border-top-color:var(--navy);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* ---- หน้าล็อกอิน ---- */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+background:linear-gradient(135deg,var(--navy),var(--navy2))}
+#gate .card{background:#fff;border-radius:18px;padding:30px 26px;width:100%;max-width:380px;border-top:5px solid var(--gold)}
+#gate img{width:100px;height:100px;border-radius:50%;object-fit:contain;display:block;margin:0 auto 12px;border:3px solid var(--gold);padding:4px}
+#gate h2{text-align:center;font-size:19px;margin-bottom:2px}
+#gate p.sub{text-align:center;font-size:14px;color:var(--muted);margin-bottom:6px}
+.fullbtn{width:100%;padding:14px;border:none;border-radius:11px;font-size:17px;font-weight:700;margin-top:16px;cursor:pointer}
+a.fullbtn{display:block;text-align:center;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+/* ---- ใบรายงาน ---- */
+#paper{display:none;background:#fff;padding:26px}
+.ph{text-align:center;border-bottom:3px double var(--navy);padding-bottom:12px;margin-bottom:16px}
+.ph img{width:88px;height:88px;object-fit:contain;margin-bottom:6px}
+.ph h2{font-size:21px;margin:0;color:#000}.ph p{font-size:15px;color:#333;margin-top:3px}
+.ph .rt{font-size:18px;font-weight:700;margin-top:10px;color:var(--navy)}
+.sign{display:flex;justify-content:space-around;margin-top:56px;text-align:center;font-size:15px}
+.sign div{width:42%}.sign .ln{border-bottom:1px dotted #333;margin-bottom:7px;height:34px}
+.tb.detail{font-size:13px}.tb.detail th,.tb.detail td{padding:6px 7px}
+@media print{
+  body{background:#fff;font-size:14px}
+  .top,.nav,.view,.modal,#gate,.noprint{display:none!important}
+  .app{display:block!important}
+  #paper{display:block!important}
+  .tb th{background:#1B3A6B!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tb.detail{font-size:11px}.tb.detail th,.tb.detail td{padding:4px 5px}
+  .tb tr{page-break-inside:avoid}
+  @page{size:A4;margin:14mm}
+}
+
+/* ---- แผนที่ + ปุ่มเปิด/ปิดภาพดาวเทียม ---- */
+.map-btn{position:absolute;top:10px;right:10px;z-index:1000;background:#fff;color:#1B3A6B;border:2px solid #1B3A6B;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.map-btn.on{background:#1B3A6B;color:#fff}
+.sat-msg{position:absolute;left:10px;bottom:26px;z-index:1000;background:rgba(194,59,34,.93);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;max-width:80%}
+.mapcard{background:#fff;border:1px solid #e2e7f0;border-radius:14px;padding:14px;margin-bottom:16px}
+.mapcard-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
+.mapcard-h b{font-size:16px;color:var(--navy)}
+.mapinfo{font-size:14px;color:var(--muted)}
+.maplegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:8px}
+.maplegend i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:2px solid #fff;box-shadow:0 0 0 1px #99a}
+.mapwrap{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;border:1px solid #e2e7f0}
+#planMap{height:420px;background:#e9edf3}
+#pickMap{height:min(58vh,480px);min-height:300px;background:#e9edf3}
+.mapmsg{padding:22px;text-align:center;color:var(--muted)}
+#verBanner{position:fixed;left:0;right:0;top:0;z-index:5000;background:#C23B22;color:#fff;padding:10px 42px 10px 14px;font-size:14px;line-height:1.55;display:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#verBanner b{position:absolute;right:12px;top:8px;cursor:pointer;font-size:20px}
+/* ---- งานค้าง (ยังไม่เสร็จสิ้น) บนแดชบอร์ด + หน้าต่างรายละเอียด ---- */
+.c6{grid-column:1/-1;background:linear-gradient(135deg,#1B3A6B,#2A4F8F);border:2px solid var(--gold);cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.c6 .big{font-size:42px;font-weight:700;line-height:1}
+.c6 .ttl{font-size:16px;font-weight:700}
+.c6 .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.c6 .pill{background:rgba(255,255,255,.2);border-radius:99px;padding:3px 11px;font-size:13px;cursor:pointer}
+.c6 .pill.red{background:var(--red)}
+.c6 .go{margin-left:auto;font-weight:700;color:#FFE08A;font-size:15px}
+.c6.zero{background:linear-gradient(135deg,var(--green),var(--green2));border-color:#fff;cursor:default}
+.bk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.bk-chip{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.bk-chip.on{background:var(--navy);color:#fff}
+.bk-item{border:1px solid var(--line);border-left:6px solid #8894a8;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.bk-item.mid{border-left-color:var(--warn)}.bk-item.old{border-left-color:var(--red)}
+.bk-h{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:6px}
+.bk-d{font-size:14.5px;line-height:1.8;color:#334}
+.bk-d b{color:var(--navy)}
+.bk-d .mut{color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="verBanner"><span id="verMsg"></span><b onclick="this.parentNode.style.display='none'">✕</b></div>
+
+<!-- ================= หน้าล็อกอิน ================= -->
+<div id="gate">
+  <div class="card">
+    <img id="gateLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ตราเทศบาล">
+    <h2>ระบบจัดการแจ้งตัดหญ้า</h2>
+    <p class="sub">เทศบาลตำบลท่าวังทอง</p>
+    <label>ชื่อผู้ใช้</label><input id="lgU" placeholder="username">
+    <label>รหัสผ่าน</label><input id="lgP" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <p id="lgMsg" style="color:var(--red);font-size:15px;margin-top:10px"></p>
+    <button class="fullbtn bn" id="btnLogin" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <a id="homeLink" class="fullbtn" style="display:none;background:#e6ebf3;color:var(--navy);margin-top:8px" target="_top" href="#">← กลับหน้าประชาชน</a>
+    <p id="verInfo" style="font-size:11px;opacity:.55;margin-top:10px;text-align:center"></p>
+  </div>
+</div>
+
+<!-- ================= ระบบหลัก ================= -->
+<div class="app" id="app">
+<div class="top">
+  <img id="topLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ตราเทศบาล">
+  <h1>ระบบจัดการแจ้งตัดหญ้าพื้นที่สาธารณะ<small>เทศบาลตำบลท่าวังทอง อ.เมืองพะเยา จ.พะเยา</small></h1>
+  <div class="who"><b id="meName">-</b><span id="meRole" style="font-size:13px;opacity:.85"></span><br>
+    <a onclick="mod('mPwd',1)">เปลี่ยนรหัสผ่าน</a> · <a onclick="logout()">ออกจากระบบ</a></div>
+</div>
+
+<div class="nav" id="navBar">
+  <button class="on" data-v="v1" onclick="sw(this,'v1')">📊 แดชบอร์ด</button>
+  <button data-v="v2" onclick="sw(this,'v2')">📋 เรื่องแจ้งทั้งหมด</button>
+  <button data-v="v3" onclick="sw(this,'v3')">🔁 แผนงานตัดหญ้าประจำ</button>
+  <button data-v="v4" onclick="sw(this,'v4')">👥 ผู้ใช้งาน</button>
+  <button data-v="v5" onclick="sw(this,'v5')">🖨️ รายงาน / พิมพ์</button>
+</div>
+
+<!-- ---------- แดชบอร์ด ---------- -->
+<div id="v1" class="view on">
+  <h2 id="dashTitle">ภาพรวม</h2>
+  <div class="cards" id="dashCards"></div>
+  <div id="planAlert"></div>
+  <h3>เรื่องใหม่ที่รออนุมัติ</h3>
+  <div class="scroll"><table class="tb" id="pendTb"></table></div>
+  <h3>จำนวนเรื่องแจ้งแยกตามหมู่บ้าน (เดือนนี้)</h3>
+  <div class="chart"><div class="bars" id="bars"></div></div>
+  <h3>สรุปผลงานรายชุด</h3>
+  <div class="scroll"><table class="tb" id="crewTb"></table></div>
+</div>
+
+<!-- ---------- เรื่องแจ้งทั้งหมด ---------- -->
+<div id="v2" class="view">
+  <h2>เรื่องแจ้งทั้งหมด</h2>
+  <div class="filters">
+    <select id="fSt" onchange="drawAll()"><option>ทุกสถานะ</option><option>รับเรื่อง</option>
+      <option>รอชุดรับงาน</option><option>กำลังดำเนินการ</option><option>เสร็จสิ้น</option>
+      <option>ไม่อนุมัติ</option><option>ไม่สามารถดำเนินการได้</option></select>
+    <select id="fMoo" onchange="drawAll()"></select>
+    <select id="fCrew" onchange="drawAll()"></select>
+    <input type="text" id="fQ" placeholder="ค้นหา เลขที่/ชื่อ/สถานที่" oninput="drawAll()">
+    <button class="btn bo" onclick="fSt.value='ทุกสถานะ';fMoo.value='ทุกหมู่บ้าน';fCrew.value='ทุกชุด';fQ.value='';drawAll()">↺ ล้าง</button>
+    <button class="btn bn" onclick="loadAll()">🔄 โหลดใหม่</button>
+  </div>
+  <div class="scroll"><table class="tb" id="allTb"></table></div>
+  <p id="allCount" style="margin-top:12px;color:var(--muted);font-size:14px"></p>
+</div>
+
+<!-- ---------- แผนงานประจำ ---------- -->
+<div id="v3" class="view">
+  <h2>แผนงานตัดหญ้าประจำ</h2>
+  <div class="bar-actions">
+    <button class="btn bn big" onclick="newPlan()">➕ เพิ่มแผนงานใหม่</button>
+    <button class="btn bo big" onclick="printDoc('plan')">🖨️ พิมพ์ตารางแผนงาน</button>
+    <button class="btn bo big" onclick="loadPlans()">🔄 โหลดใหม่</button>
+  </div>
+  <div id="planWarn"></div>
+  <div class="mapcard">
+    <div class="mapcard-h"><b>🗺️ แผนที่ภาพรวมแผนงาน</b><span class="mapinfo" id="planMapInfo"></span>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn bo" onclick="refreshPlanPins(true)">🎯 ดูทั้งหมด</button>
+        <button class="btn bo" id="btnPlanMap" onclick="togglePlanMap()">ซ่อนแผนที่</button></span></div>
+    <div id="planMapWrap">
+      <div class="maplegend"><span><i style="background:#C23B22"></i>เกินกำหนด</span><span><i style="background:#E08A00"></i>ใกล้ครบ (ภายใน 7 วัน)</span>
+        <span><i style="background:#1E8E5A"></i>ปกติ</span><span><i style="background:#8894a8"></i>ไม่มีวันครบกำหนด</span></div>
+      <div id="planMapMsg" class="mapmsg" style="display:none"></div>
+      <div class="mapwrap"><div id="planMap"></div>
+        <button class="map-btn" id="btnPlanSat" onclick="togglePlanSat()">🛰️ ภาพดาวเทียม: ปิด</button>
+        <div class="sat-msg" id="planSatMsg" style="display:none"></div></div>
+    </div>
+  </div>
+  <div class="scroll"><table class="tb" id="planTb"></table></div>
+</div>
+
+<!-- ---------- ผู้ใช้งาน ---------- -->
+<div id="v4" class="view">
+  <h2>จัดการผู้ใช้งาน</h2>
+  <div class="bar-actions">
+    <button class="btn bn big" onclick="newUser()">➕ เพิ่มผู้ใช้งาน</button>
+    <button class="btn bo big" onclick="doBackup()">💾 สำรองข้อมูลทั้งหมด</button>
+    <button class="btn bo big" onclick="loadUsers()">🔄 โหลดใหม่</button>
+  </div>
+  <div class="warnbox">⚠️ แนะนำให้เปลี่ยนรหัสผ่านเริ่มต้น <b>a12345</b> ทันทีหลังเข้าใช้งานครั้งแรก</div>
+  <div class="scroll"><table class="tb" id="userTb"></table></div>
+  <h3>ตารางสิทธิ์การใช้งาน</h3>
+  <div class="scroll"><table class="tb">
+    <tr><th>ความสามารถ</th><th>แอดมิน</th><th>เจ้าหน้าที่</th><th>ชุดตัดหญ้า</th></tr>
+    <tr><td>ดูเรื่องแจ้งทั้งหมด</td><td>✅</td><td>✅</td><td>เฉพาะงานตัวเอง</td></tr>
+    <tr><td>อนุมัติ / มอบหมายงาน</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>รับงาน / ตีกลับ / ปิดงาน</td><td>✅</td><td>❌</td><td>✅</td></tr>
+    <tr><td>แก้ไข / ลบเรื่องแจ้ง</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>สร้าง/แก้ไขแผนงานประจำ</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>พิมพ์รายงาน PDF</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>จัดการผู้ใช้งาน / สำรองข้อมูล</td><td>✅</td><td>❌</td><td>❌</td></tr>
+  </table></div>
+</div>
+
+<!-- ---------- รายงาน ---------- -->
+<div id="v5" class="view">
+  <h2>ออกรายงานและสั่งพิมพ์</h2>
+  <div class="filters">
+    <select id="rtype">
+      <option value="month">สรุปผลการดำเนินงานรายเดือน</option>
+      <option value="moo">สรุปแยกตามหมู่บ้าน</option>
+      <option value="status">สรุปแยกตามสถานะ</option>
+      <option value="crew">สรุปผลงานรายชุดตัดหญ้า</option>
+      <option value="plan">ตารางแผนงานตัดหญ้าประจำ</option>
+    </select>
+    <select id="rmonth"></select>
+    <button class="btn bn big" onclick="preview()">👁 ดูตัวอย่าง</button>
+    <button class="btn bg big" onclick="printDoc()">🖨️ สั่งพิมพ์ / บันทึก PDF</button>
+  </div>
+  <div class="warnbox">💡 กด <b>สั่งพิมพ์</b> แล้วเลือกเครื่องพิมพ์เพื่อพิมพ์ทันที หรือเลือก <b>บันทึกเป็น PDF</b> เพื่อเก็บไฟล์ · รายงานรายเดือนจะไม่มีช่องลงนาม</div>
+  <div id="pv" style="border:1px solid var(--line);border-radius:12px;overflow:hidden"></div>
+</div>
+</div>
+
+<!-- ================= ใบรายงานสำหรับพิมพ์ ================= -->
+<div id="paper">
+  <div class="ph">
+    <img id="paperLogo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ตราเทศบาล">
+    <h2>เทศบาลตำบลท่าวังทอง</h2>
+    <p>131 หมู่ 4 ถนนพะเยา-ป่าแดด อำเภอเมืองพะเยา จังหวัดพะเยา 56000<br>โทร 054-412953, 054-870811</p>
+    <div class="rt" id="ptitle"></div>
+  </div>
+  <div id="pbody"></div>
+  <div class="sign" id="signBox">
+    <div><div class="ln"></div>ผู้จัดทำรายงาน<br><small>(....................................)</small><br><small>เจ้าหน้าที่ผู้รับผิดชอบ</small></div>
+    <div><div class="ln"></div>ผู้ตรวจสอบ/อนุมัติ<br><small>(....................................)</small><br><small>ปลัดเทศบาลตำบลท่าวังทอง</small></div>
+  </div>
+  <p style="text-align:right;font-size:13px;color:#555;margin-top:22px">พิมพ์เมื่อ <span id="pdate"></span></p>
+</div>
+
+<!-- ================= โมดัล ================= -->
+<div class="modal" id="mBacklog"><div class="in" style="max-width:760px">
+  <h3 id="bkTitle" style="margin-top:0">⏳ งานค้าง</h3>
+  <p id="bkSub" style="font-size:14px;color:var(--muted)"></p>
+  <div class="bk-chips" id="bkChips"></div>
+  <div id="bkList"></div>
+  <button class="fullbtn bo" onclick="mod('mBacklog',0)">ปิด</button>
+</div></div>
+
+<div class="modal" id="mAssign"><div class="in">
+  <h3>อนุมัติและมอบหมายงาน</h3>
+  <p style="text-align:center;color:var(--muted);font-size:15px">เลขที่เรื่อง <b id="asgId"></b></p>
+  <label>มอบหมายให้ชุดตัดหญ้า</label><select id="asgCrew"></select>
+  <label>กำหนดวันที่ควรแล้วเสร็จ</label><input type="date" id="asgDue">
+  <label>หมายเหตุถึงชุดตัดหญ้า (ไม่บังคับ)</label>
+  <textarea id="asgNote" rows="3" placeholder="เช่น ระวังสายไฟต่ำบริเวณหัวซอย"></textarea>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mAssign',0)">ยกเลิก</button>
+    <button class="btn bg big" onclick="doAssign()">ยืนยันมอบหมาย</button></div>
+</div></div>
+
+<div class="modal" id="mReject"><div class="in">
+  <h3>ไม่อนุมัติเรื่องแจ้ง</h3>
+  <p style="text-align:center;color:var(--muted);font-size:15px">เลขที่เรื่อง <b id="rejId"></b></p>
+  <label>เหตุผล</label>
+  <select id="rejReason"><option>อยู่นอกพื้นที่รับผิดชอบของเทศบาล</option><option>เป็นที่ดินเอกชน</option>
+    <option>ซ้ำกับเรื่องที่มีอยู่แล้ว</option><option>ข้อมูลไม่เพียงพอ ติดต่อผู้แจ้งไม่ได้</option><option>อื่นๆ</option></select>
+  <label>รายละเอียดเพิ่มเติม</label><textarea id="rejDetail" rows="3"></textarea>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mReject',0)">ยกเลิก</button>
+    <button class="btn br big" onclick="doReject()">ยืนยัน</button></div>
+</div></div>
+
+<div class="modal" id="mView"><div class="in" style="max-width:600px">
+  <h3>รายละเอียดเรื่องแจ้ง</h3>
+  <div id="viewBody"></div>
+  <button class="fullbtn bo" onclick="mod('mView',0)">ปิด</button>
+</div></div>
+
+<div class="modal" id="mEdit"><div class="in">
+  <h3>แก้ไขเรื่องแจ้ง</h3>
+  <p style="text-align:center;color:var(--muted);font-size:15px" id="edId"></p>
+  <label>ชื่อผู้แจ้ง</label><input id="edName">
+  <label>เบอร์โทร</label><input id="edPhone">
+  <label>หมู่ที่</label><select id="edMoo"></select>
+  <label>จุดที่ตัด</label><input id="edLoc">
+  <label>พิกัดจุดตัดหญ้าที่ได้รับแจ้ง <span style="font-weight:400;color:var(--muted)">(แก้ได้ กรณีปักหมุดคลาดเคลื่อน)</span></label>
+  <div style="display:flex;gap:8px"><input id="edLat" placeholder="lat"><input id="edLng" placeholder="lng"></div>
+  <button type="button" class="btn bo" style="margin-top:8px" onclick="openEditPick()">🗺️ ดู / เลื่อนจุดบนแผนที่</button>
+  <p style="font-size:13px;color:var(--muted);margin-top:6px">เปิดแผนที่แล้วคลิกตำแหน่งที่ถูกต้อง หมุดจะเลื่อนไปที่นั่น ไม่ต้องกรอกพิกัดเอง (หรือวางพิกัดจาก Google Maps ช่อง lat ได้)</p>
+  <label>ประเภทพื้นที่</label>
+  <select id="edType"><option>ทั้งซอย</option><option>ที่รกร้างข้างทาง</option><option>ทั้งพื้นที่</option><option>อื่นๆ</option></select>
+  <label>รายละเอียด</label><textarea id="edNote" rows="2"></textarea>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mEdit',0)">ยกเลิก</button>
+    <button class="btn bg big" onclick="doEdit()">บันทึก</button></div>
+</div></div>
+
+<div class="modal" id="mPlan"><div class="in">
+  <h3 id="planTitle">เพิ่มแผนงานใหม่</h3>
+  <input type="hidden" id="plCode">
+  <label>ชื่อเส้นทาง / จุด</label><input id="plName" placeholder="เช่น ถนนสายเจดีย์งาม-ป่าแดง">
+  <label>หมู่ที่</label><input id="plMoo" placeholder="เช่น 1, 3">
+  <label>รอบการตัด (วัน)</label><input id="plCycle" type="number" value="45">
+  <label>วันที่ตัดล่าสุด</label><input id="plLast" type="date">
+  <label>ชุดที่รับผิดชอบ</label><select id="plCrew"></select>
+  <label>พิกัด (ไม่บังคับ)</label>
+  <div style="display:flex;gap:8px"><input id="plLat" placeholder="lat"><input id="plLng" placeholder="lng"></div>
+  <button type="button" class="btn bo" style="margin-top:8px" onclick="openPickFor('plLat','plLng')">🗺️ เลือกตำแหน่งจากแผนที่</button>
+  <p style="font-size:13px;color:var(--muted);margin-top:6px">หรือคัดลอกพิกัดจาก Google Maps (เช่น 19.16640, 99.90320) มาวางในช่อง lat ได้เลย ระบบแยกให้เอง</p>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mPlan',0)">ยกเลิก</button>
+    <button class="btn bg big" onclick="doSavePlan()">บันทึก</button></div>
+</div></div>
+
+<div class="modal" id="mPick"><div class="in" style="max-width:780px">
+  <h3 id="pickTitle">🗺️ เลือกตำแหน่งจากแผนที่</h3>
+  <p id="pickInfo" style="text-align:center;color:var(--muted);margin:6px 0 10px;font-size:15px">คลิก/แตะบนแผนที่เพื่อปักหมุด</p>
+  <div id="pickMsg" class="mapmsg" style="display:none"></div>
+  <div class="mapwrap"><div id="pickMap"></div>
+    <button class="map-btn" id="btnPickSat" onclick="togglePickSat()">🛰️ ภาพดาวเทียม: ปิด</button>
+    <div class="sat-msg" id="pickSatMsg" style="display:none"></div></div>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mPick',0)">ยกเลิก</button>
+    <button class="btn bg big" id="btnPickOk" onclick="pickApply()" disabled>✓ ใช้ตำแหน่งนี้</button></div>
+</div></div>
+
+<div class="modal" id="mUrgent"><div class="in">
+  <h3>🚨 สั่งตัดด่วน</h3>
+  <p style="text-align:center;color:var(--muted);font-size:15px" id="urgName"></p>
+  <input type="hidden" id="urgCode">
+  <p class="hint" style="margin-top:10px">ระบบจะสร้างงานให้ชุดที่เลือกทันที กำหนดเสร็จ <b>วันนี้</b> และขึ้นในหน้าของชุดตัดหญ้า</p>
+  <label>มอบหมายให้ชุดตัดหญ้า</label><select id="urgCrew"></select>
+  <label>หมายเหตุถึงชุดตัดหญ้า (ไม่บังคับ)</label>
+  <textarea id="urgNote" rows="3" placeholder="เช่น ผู้ว่าฯ ลงพื้นที่พรุ่งนี้ ขอให้ตัดให้เสร็จก่อนเที่ยง"></textarea>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mUrgent',0)">ยกเลิก</button>
+    <button class="btn br big" id="btnUrgent" onclick="doUrgent()">🚨 ยืนยันสั่งตัดด่วน</button></div>
+</div></div>
+
+<div class="modal" id="mPost"><div class="in">
+  <h3>เลื่อนกำหนดการตัด</h3>
+  <p style="text-align:center;color:var(--muted);font-size:15px" id="poName"></p>
+  <input type="hidden" id="poCode">
+  <label>วันครบกำหนดใหม่</label><input type="date" id="poDate">
+  <label>เหตุผลในการเลื่อน</label><textarea id="poReason" rows="3" placeholder="เช่น ฝนตกต่อเนื่อง เครื่องตัดหญ้าชำรุด"></textarea>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mPost',0)">ยกเลิก</button>
+    <button class="btn bw big" onclick="doPostpone()">ยืนยันเลื่อน</button></div>
+</div></div>
+
+<div class="modal" id="mUser"><div class="in">
+  <h3 id="userTitle">เพิ่มผู้ใช้งานใหม่</h3>
+  <label>ชื่อผู้ใช้ (username)</label><input id="usU" placeholder="เช่น crew02">
+  <label>ชื่อ-นามสกุล</label><input id="usName" placeholder="เช่น นายสมพงษ์ ขยันงาน">
+  <label>รหัสผ่าน <small style="font-weight:400;color:var(--muted)">(เว้นว่างถ้าไม่เปลี่ยน)</small></label>
+  <input id="usPwd" placeholder="a12345">
+  <label>เบอร์โทรศัพท์</label><input id="usPhone" type="tel">
+  <label>ระดับสิทธิ์</label>
+  <select id="usRole" onchange="crewField()">
+    <option value="admin">แอดมิน — ทำได้ทุกอย่าง</option>
+    <option value="officer">เจ้าหน้าที่ — ดูและพิมพ์รายงาน</option>
+    <option value="crew">เจ้าหน้าที่ชุดตัดหญ้า — รับงานและปิดงาน</option>
+  </select>
+  <div id="crewBox" style="display:none"><label>สังกัดชุด</label>
+    <input id="usCrew" placeholder="เช่น ชุดที่ 1" list="crewList">
+    <datalist id="crewList"></datalist></div>
+  <label>สถานะบัญชี</label><select id="usStatus"><option>ใช้งาน</option><option>ระงับ</option></select>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mUser',0)">ยกเลิก</button>
+    <button class="btn bg big" onclick="doSaveUser()">บันทึก</button></div>
+</div></div>
+
+<div class="modal" id="mPwd"><div class="in">
+  <h3>เปลี่ยนรหัสผ่าน</h3>
+  <label>รหัสผ่านเดิม</label><input id="pwOld" type="password">
+  <label>รหัสผ่านใหม่</label><input id="pwNew" type="password">
+  <label>ยืนยันรหัสผ่านใหม่</label><input id="pwNew2" type="password">
+  <p id="pwMsg" style="color:var(--red);font-size:15px;margin-top:10px"></p>
+  <div class="m-actions"><button class="btn bo big" onclick="mod('mPwd',0)">ยกเลิก</button>
+    <button class="btn bg big" onclick="doChangePwd()">บันทึก</button></div>
+</div></div>
+
+<script>
+/* ============ ตั้งค่า ============ */
+// (โลโก้ + ลิงก์กลับหน้าประชาชน โหลดในฟังก์ชัน boot() ท้ายไฟล์)
+
+
+const MOO=["1 บ้านเจดีย์งาม","2 บ้านห้วยน้ำขาว","3 บ้านป่าแดง","4 บ้านหนองบึง","5 บ้านศาลา","6 บ้านดอกบัว","7 บ้านดอกบัว","8 บ้านเชียงทอง","9 บ้านร่องจ้อง","10 บ้านดอกบัว","11 บ้านดอกบัว","12 บ้านท่าจำบอน","13 บ้านห้วยน้ำขาว","14 บ้านสันขะเจ๊าะ"];
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const NO_SIGN=['month'];
+
+let TOKEN='', ME=null, ALL=[], PLANS=[], USERS=[], CREWS=['ชุดที่ 1'], CUR='', APP_URL='';
+
+/* ============ ตัวช่วย ============ */
+/* ============================================================
+   ตรวจเวอร์ชัน + แจ้งข้อผิดพลาดบนหน้าจอ (ช่วยให้รู้ทันทีถ้าวางไฟล์ไม่ครบ หรือยังไม่ได้ Deploy เวอร์ชันใหม่)
+   ============================================================ */
+const HTML_VERSION='2026-12-03-PWA';
+function showBanner(msg){
+  const b=document.getElementById('verBanner'), m=document.getElementById('verMsg'); if(!b||!m) return;
+  m.textContent=msg; b.style.display='block';
+}
+window.addEventListener('error',function(e){ if(e && e.message) showBanner('⚠️ เกิดข้อผิดพลาดในหน้าเว็บ: '+e.message+(e.lineno?' (บรรทัด '+e.lineno+')':'')); });
+window.addEventListener('unhandledrejection',function(e){ const r=e&&e.reason; showBanner('⚠️ เกิดข้อผิดพลาด: '+((r&&r.message)||r)); });
+function checkVersion(){
+  const info=document.getElementById('verInfo');
+  if(info) info.textContent='เวอร์ชัน '+HTML_VERSION;
+  gs('getVersion',[],function(v){
+    if(info) info.textContent='เวอร์ชัน หน้าเว็บ '+HTML_VERSION+' · เซิร์ฟเวอร์ '+v;
+    if(v!==HTML_VERSION) showBanner('⚠️ อัปเดตระบบไม่ครบ: หน้าเว็บเวอร์ชัน '+HTML_VERSION+' แต่เซิร์ฟเวอร์เวอร์ชัน '+v+' — ให้วางไฟล์ Code.gs, index.html และ admin.html ล่าสุดให้ครบทั้ง 3 ไฟล์ แล้วกด Deploy → Manage deployments → Edit → Version: New version');
+  },function(e){
+    if(info) info.textContent='เวอร์ชัน หน้าเว็บ '+HTML_VERSION+' · เซิร์ฟเวอร์: ตรวจไม่ได้';
+    showBanner('⚠️ ตรวจเวอร์ชันเซิร์ฟเวอร์ไม่ได้ — ถ้าเพิ่งอัปเดตไฟล์ ให้ตรวจว่าวาง Code.gs ล่าสุดแล้ว และกด Deploy → Manage deployments → Edit → Version: New version ('+((e&&e.message)||e)+')');
+  });
+}
+
+function $(id){return document.getElementById(id)}
+function mod(id,on){$(id).classList.toggle('on',!!on)}
+function esc(s){return String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))}
+// ใส่ค่าเป็นสตริงใน onclick="..." อย่างปลอดภัย เช่น onclick="editUser(${jq(u.username)})"
+function jq(s){return esc(JSON.stringify(String(s==null?'':s)))}
+function todayStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function mooNo(s){const m=String(s||'').match(/\d+/);return m?Number(m[0]):0}
+function thDate(d){if(!d)return '';d=new Date(d);
+  return d.getDate()+' '+TH_M[d.getMonth()]+' '+(d.getFullYear()+543)}
+function thDT(d){if(!d)return '';d=new Date(d);const p=n=>String(n).padStart(2,'0');
+  return thDate(d)+' เวลา '+p(d.getHours())+'.'+p(d.getMinutes())+' น.'}
+function badgeOf(s){return s==='เสร็จสิ้น'?'b4':s==='กำลังดำเนินการ'?'b3'
+  :s==='รอชุดรับงาน'?'b2':(s==='ไม่อนุมัติ'||s==='ไม่สามารถดำเนินการได้')?'b5':'b1'}
+function loading(el){$(el).innerHTML='<tr><td style="padding:40px;text-align:center"><div class="spin"></div><br>กำลังโหลด...</td></tr>'}
+function err(e){
+  const m=(e&&e.message)||String(e);
+  if(/หมดอายุ/.test(m)){ toGate('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่'); return; }
+  alert('เกิดข้อผิดพลาด: '+m);
+}
+const LOGO_FALLBACK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#1B3A6B"/>'+
+  '<text x="50" y="67" font-size="50" text-anchor="middle">🌿</text></svg>');
+function setLogo(u){
+  ['gateLogo','topLogo','paperLogo'].forEach(function(id){
+    const el=$(id); if(!el) return;
+    el.onerror=function(){ el.onerror=null; el.src=LOGO_FALLBACK; };
+    el.src=u;
+  });
+}
+// เรียกเซิร์ฟเวอร์แบบมี handler ผิดพลาดเสมอ
+function gs(fn,args,ok,fail){
+  if(typeof google==='undefined'||!google.script||!google.script.run){ if(fail) fail({message:'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'}); return; }
+  google.script.run
+    .withSuccessHandler(function(r){ try{ if(ok) ok(r); }catch(e){ console.error(e); } })
+    .withFailureHandler(function(e){ if(fail) fail(e); else console.error(fn,e); })
+    [fn].apply(null,args);
+}
+
+/* ============ ล็อกอิน ============ */
+function doLogin(){
+  if(!lgU.value.trim()){lgMsg.textContent='กรุณากรอกชื่อผู้ใช้';return}
+  const b=$('btnLogin'); b.disabled=true;
+  lgMsg.textContent='กำลังตรวจสอบ...';
+  gs('login',[lgU.value.trim(), lgP.value], r=>{
+    b.disabled=false;
+    if(!r||!r.ok){lgMsg.textContent=(r&&r.msg)||'เข้าสู่ระบบไม่สำเร็จ';return}
+    if(r.role==='crew'){
+      gs('logout',[r.token]);
+      lgMsg.textContent='บัญชีชุดตัดหญ้าไม่มีสิทธิ์เข้าหน้านี้';return}
+    enterApp(r);
+  }, e=>{ b.disabled=false; lgMsg.textContent=(e&&e.message)||'เชื่อมต่อไม่ได้'; });
+}
+// เข้าสู่หน้าจัดการ (ใช้ทั้งตอนกรอกรหัสเอง และตอนส่งต่อเซสชันมาจากหน้าแรก)
+function enterApp(r){
+  TOKEN=r.token; ME=r; lgMsg.textContent=''; lgP.value='';
+  $('gate').style.display='none'; $('app').style.display='block';
+  meName.textContent=r.name;
+  meRole.textContent='สิทธิ์: '+(r.role==='admin'?'แอดมิน':'เจ้าหน้าที่');
+  // เมนูผู้ใช้งาน: แสดงเฉพาะแอดมิน (ซ่อน/แสดงใหม่ทุกครั้งที่ล็อกอิน เพราะออกจากระบบแล้วไม่โหลดหน้าใหม่)
+  document.querySelector('[data-v="v4"]').style.display=(r.role==='admin'?'':'none');
+  sw(document.querySelector('[data-v="v1"]'),'v1');
+  initUI(); loadAll(); loadPlans();
+  if(r.role==='admin') loadUsers();
+}
+// กลับไปหน้าล็อกอินโดยไม่ต้องโหลดหน้าใหม่ (location.pathname ใช้ไม่ได้ใน iframe ของ Apps Script)
+function toGate(msg){
+  TOKEN='';ME=null;ALL=[];PLANS=[];USERS=[];
+  ['allTb','pendTb','planTb','userTb','crewTb'].forEach(id=>{$(id).innerHTML=''});
+  pv.innerHTML='';
+  if(planGrp) planGrp.clearLayers();
+  $('app').style.display='none'; $('gate').style.display='flex';
+  lgP.value=''; lgMsg.textContent=msg||'';
+  ['mBacklog','mAssign','mReject','mView','mEdit','mPlan','mPick','mPost','mUrgent','mUser','mPwd'].forEach(id=>mod(id,0));
+}
+function logout(){
+  if(!confirm('ต้องการออกจากระบบหรือไม่?')) return;
+  if(TOKEN) gs('logout',[TOKEN]);
+  toGate('');
+}
+function sw(b,id){
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));$(id).classList.add('on');
+  scrollTo(0,0);
+  if(id==='v3') setTimeout(showPlanMap,80);      // แผนที่ภาพรวมแผนงาน (โหลด Leaflet ตอนเปิดแท็บนี้)
+}
+function initUI(){
+  fMoo.innerHTML='';edMoo.innerHTML='';rmonth.innerHTML='';
+  fMoo.add(new Option('ทุกหมู่บ้าน','ทุกหมู่บ้าน'));
+  MOO.forEach(m=>{fMoo.add(new Option('หมู่ที่ '+m,'หมู่ที่ '+m));edMoo.add(new Option('หมู่ที่ '+m,'หมู่ที่ '+m))});
+  fCrew.add(new Option('ทุกชุด','ทุกชุด'));
+  const now=new Date();
+  for(let i=0;i<24;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    rmonth.add(new Option(TH_FULL[d.getMonth()]+' '+(d.getFullYear()+543), d.getFullYear()+'-'+d.getMonth()));
+  }
+  dashTitle.textContent='ภาพรวมเดือน '+TH_FULL[now.getMonth()]+' '+(now.getFullYear()+543);
+}
+function fillCrewSelects(){
+  [asgCrew,plCrew,urgCrew].forEach(s=>{const keep=s.value;s.innerHTML='';CREWS.forEach(c=>s.add(new Option(c,c)));if(keep&&CREWS.indexOf(keep)>=0)s.value=keep});
+  const keepF=fCrew.value;
+  fCrew.innerHTML='';fCrew.add(new Option('ทุกชุด','ทุกชุด'));
+  CREWS.forEach(c=>fCrew.add(new Option(c,c)));
+  if(keepF&&(keepF==='ทุกชุด'||CREWS.indexOf(keepF)>=0))fCrew.value=keepF;
+  crewList.innerHTML=CREWS.map(c=>'<option value="'+esc(c)+'">').join('');
+}
+
+/* ============ โหลดเรื่องแจ้ง ============ */
+function loadAll(){
+  loading('allTb');loading('pendTb');
+  google.script.run.withSuccessHandler(d=>{
+    ALL=d||[];
+    const cs=[...new Set(ALL.map(r=>r.crew).filter(String))];
+    if(cs.length) CREWS=[...new Set([...CREWS,...cs])];
+    fillCrewSelects(); drawDash(); drawAll();
+  }).withFailureHandler(err).listReports(TOKEN,{});
+}
+
+/* ============ แดชบอร์ด ============ */
+function drawDash(){
+  const now=new Date(), m=now.getMonth(), y=now.getFullYear();
+  const cur=ALL.filter(r=>{const d=new Date(r.ts);return d.getMonth()===m&&d.getFullYear()===y});
+  const n=s=>cur.filter(r=>r.status===s).length;
+  dashCards.innerHTML=backlogCardHtml()+`
+    <div class="c c1"><b>${cur.length}</b><span>แจ้งทั้งหมดเดือนนี้</span></div>
+    <div class="c c2"><b>${n('รับเรื่อง')}</b><span>รออนุมัติ</span></div>
+    <div class="c c3"><b>${n('กำลังดำเนินการ')+n('รอชุดรับงาน')}</b><span>กำลังดำเนินการ</span></div>
+    <div class="c c4"><b>${n('เสร็จสิ้น')}</b><span>เสร็จสิ้น</span></div>
+    <div class="c c5"><b>${n('ไม่อนุมัติ')+n('ไม่สามารถดำเนินการได้')}</b><span>ไม่อนุมัติ / ทำไม่ได้</span></div>`;
+
+  if($('mBacklog').classList.contains('on')) drawBacklog();       // หน้าต่างงานค้างเปิดอยู่ -> รีเฟรชตามข้อมูลล่าสุด
+  const pend=ALL.filter(r=>r.status==='รับเรื่อง');
+  pendTb.innerHTML='<tr><th>เลขที่เรื่อง</th><th>วันเวลาที่แจ้ง</th><th>ผู้แจ้ง</th><th>หมู่ที่</th><th>จุดที่ตัด</th><th>จัดการ</th></tr>'
+    + (pend.length? pend.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.date)}</td>
+      <td>${esc(r.name)}<br><small>${esc(r.phone)}</small></td><td>${esc(r.moo)}</td><td>${esc(r.loc)}</td>
+      <td><div class="rowbtn">
+        <button class="btn bg" onclick="openAssign(${jq(r.id)})">✓ อนุมัติ+มอบหมาย</button>
+        <button class="btn br" onclick="openReject(${jq(r.id)})">✕ ไม่อนุมัติ</button>
+        <button class="btn bo" onclick="openView(${jq(r.id)})">ดู</button></div></td></tr>`).join('')
+      : '<tr><td colspan="6" style="text-align:center;padding:26px;color:var(--muted)">ไม่มีเรื่องรออนุมัติ</td></tr>');
+
+  const cnt=Array.from({length:14},(_,i)=>cur.filter(r=>mooNo(r.moo)===i+1).length);
+  const mx=Math.max(...cnt,1);
+  bars.innerHTML=cnt.map((v,i)=>`<div class="bar"><span class="v">${v}</span>
+    <div class="fill" style="height:${v/mx*130}px"></div><span class="lb">ม.${i+1}</span></div>`).join('');
+
+  crewTb.innerHTML='<tr><th>ชุดตัดหญ้า</th><th>รับงาน</th><th>เสร็จสิ้น</th><th>กำลังทำ</th><th>ทำไม่ได้</th><th>เฉลี่ยเวลาต่องาน</th></tr>'
+    + CREWS.map(c=>{
+        const j=ALL.filter(r=>r.crew===c);
+        const dn=j.filter(r=>r.status==='เสร็จสิ้น'&&r.doneTs);
+        const avg=dn.length? (dn.reduce((s,r)=>s+(new Date(r.doneTs)-new Date(r.ts))/86400000,0)/dn.length).toFixed(1)+' วัน':'-';
+        return `<tr><td><b>${esc(c)}</b></td><td>${j.length}</td><td>${dn.length}</td>
+          <td>${j.filter(r=>r.status==='กำลังดำเนินการ').length}</td>
+          <td>${j.filter(r=>r.status==='ไม่สามารถดำเนินการได้').length}</td><td>${avg}</td></tr>`;
+      }).join('');
+}
+
+/* ============ ตารางเรื่องแจ้งทั้งหมด ============ */
+function drawAll(){
+  let d=ALL.slice();
+  if(fSt.value!=='ทุกสถานะ') d=d.filter(r=>r.status===fSt.value);
+  if(fMoo.value!=='ทุกหมู่บ้าน') d=d.filter(r=>r.moo===fMoo.value);
+  if(fCrew.value!=='ทุกชุด') d=d.filter(r=>r.crew===fCrew.value);
+  const q=fQ.value.trim().toLowerCase();
+  if(q) d=d.filter(r=>(r.id+r.name+r.loc+r.phone).toLowerCase().indexOf(q)>=0);
+  allTb.innerHTML='<tr><th>เลขที่</th><th>วันเวลาที่แจ้ง</th><th>ผู้แจ้ง</th><th>หมู่ที่</th><th>จุดที่ตัด</th><th>ประเภท</th><th>ชุด</th><th>สถานะ</th><th>จัดการ</th></tr>'
+    + (d.length? d.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.date)}</td><td>${esc(r.name)}</td>
+      <td>${esc(r.moo)}</td><td>${esc(r.loc)}</td><td>${esc(r.type)}</td><td>${esc(r.crew)||'-'}</td>
+      <td><span class="badge ${badgeOf(r.status)}">${esc(r.status)}</span></td>
+      <td><div class="rowbtn"><button class="btn bo" onclick="openView(${jq(r.id)})">ดู</button>
+      ${ME.role==='admin'?`<button class="btn bw" onclick="openEdit(${jq(r.id)})">แก้ไข</button>
+      <button class="btn br" onclick="doDelete(${jq(r.id)})">ลบ</button>`:''}
+      ${r.status==='รับเรื่อง'&&ME.role==='admin'?`<button class="btn bg" onclick="openAssign(${jq(r.id)})">มอบหมาย</button>`:''}
+      </div></td></tr>`).join('')
+      : '<tr><td colspan="9" style="text-align:center;padding:26px;color:var(--muted)">ไม่พบข้อมูลตามเงื่อนไข</td></tr>');
+  allCount.textContent='แสดง '+d.length+' จาก '+ALL.length+' รายการ · เก็บข้อมูลย้อนหลัง 5 ปี';
+}
+
+/* ============ ดู / มอบหมาย / ไม่อนุมัติ / แก้ไข / ลบ ============ */
+function get(id){return ALL.find(r=>r.id===id)}
+function openView(id){
+  const r=get(id);
+  viewBody.innerHTML=`<table class="tb">
+    <tr><th style="width:34%">เลขที่เรื่อง</th><td>${esc(r.id)}</td></tr>
+    <tr><th>สถานะ</th><td><span class="badge ${badgeOf(r.status)}">${esc(r.status)}</span></td></tr>
+    <tr><th>วันเวลาที่แจ้ง</th><td>${esc(r.date)}</td></tr>
+    <tr><th>ผู้แจ้ง</th><td>${esc(r.name)} · โทร ${esc(r.phone)}</td></tr>
+    <tr><th>สถานที่</th><td>${esc(r.loc)} · ${esc(r.moo)}</td></tr>
+    <tr><th>ประเภทพื้นที่</th><td>${esc(r.type)}</td></tr>
+    <tr><th>รายละเอียด</th><td>${esc(r.note)||'-'}</td></tr>
+    <tr><th>ชุดที่รับผิดชอบ</th><td>${esc(r.crew)||'-'}</td></tr>
+    <tr><th>วันเวลามอบหมาย</th><td>${esc(r.assigned)||'-'}</td></tr>
+    <tr><th>วันเวลารับงาน</th><td>${esc(r.accepted)||'-'}</td></tr>
+    <tr><th>วันเวลาเสร็จ</th><td>${esc(r.done)||'-'}</td></tr>
+    <tr><th>จำนวนเจ้าหน้าที่</th><td>${esc(r.people)||'-'}</td></tr>
+    <tr><th>หมายเหตุผลงาน</th><td>${esc(r.workNote)||'-'}</td></tr>
+    ${r.reject?`<tr><th>เหตุผลตีกลับ</th><td style="color:var(--red)">${esc(r.reject)}</td></tr>`:''}
+    </table>
+    ${(r.lat!==''&&r.lat!=null&&r.lng!=='')?`<a class="btn bn big" style="margin-top:12px;display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.lat)},${encodeURIComponent(r.lng)}">🧭 ดูตำแหน่งบนแผนที่</a>`:''}
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+    ${r.before.map(u=>`<div><p style="font-size:14px;color:var(--muted)">ก่อนดำเนินการ</p><img src="${esc(u)}" style="width:220px;border-radius:10px" onerror="this.style.display='none'"></div>`).join('')}
+    ${r.after.map(u=>`<div><p style="font-size:14px;color:var(--muted)">หลังดำเนินการ</p><img src="${esc(u)}" style="width:220px;border-radius:10px" onerror="this.style.display='none'"></div>`).join('')}
+    </div>`;
+  mod('mView',1);
+}
+function openAssign(id){CUR=id;asgId.textContent=id;asgNote.value='';asgDue.value='';mod('mAssign',1)}
+function doAssign(){
+  google.script.run.withSuccessHandler(()=>{mod('mAssign',0);loadAll();alert('อนุมัติและมอบหมายให้ '+asgCrew.value+' เรียบร้อย')})
+    .withFailureHandler(err).assignJob(TOKEN,CUR,asgCrew.value,asgDue.value,asgNote.value);
+}
+function openReject(id){CUR=id;rejId.textContent=id;rejDetail.value='';mod('mReject',1)}
+function doReject(){
+  google.script.run.withSuccessHandler(()=>{mod('mReject',0);loadAll();alert('บันทึกการไม่อนุมัติเรียบร้อย')})
+    .withFailureHandler(err).rejectReport(TOKEN,CUR,rejReason.value,rejDetail.value);
+}
+function openEdit(id){
+  const r=get(id);CUR=id;edId.textContent='เลขที่เรื่อง '+id;
+  edName.value=r.name;edPhone.value=r.phone;edMoo.value=r.moo;
+  edLoc.value=r.loc;edType.value=r.type;edNote.value=r.note||'';
+  const la=parseFloat(r.lat), lo=parseFloat(r.lng), okLL=isFinite(la)&&isFinite(lo);
+  edLat.value=okLL?la:''; edLng.value=okLL?lo:''; EDIT_ORIG=okLL?{lat:la,lng:lo}:null;
+  mod('mEdit',1);
+}
+function doEdit(){
+  if(edLat.value.trim()||edLng.value.trim()){
+    const la=parseFloat(edLat.value), lo=parseFloat(edLng.value);
+    if(!(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180)){
+      alert('พิกัดไม่ถูกต้อง\nต้องกรอกทั้ง lat และ lng เป็นตัวเลข เช่น 19.16640 และ 99.90320\n(หรือกด "ดู / เลื่อนจุดบนแผนที่")');return}
+  }
+  google.script.run.withSuccessHandler(()=>{mod('mEdit',0);loadAll()})
+    .withFailureHandler(err).updateReport(TOKEN,CUR,{
+      'ชื่อผู้แจ้ง':edName.value,'เบอร์โทร':edPhone.value,'หมู่ที่':edMoo.value,
+      'จุดที่ตัด':edLoc.value,'ประเภทพื้นที่':edType.value,'รายละเอียด':edNote.value,
+      lat:edLat.value.trim(),lng:edLng.value.trim()});
+}
+function doDelete(id){
+  if(!confirm('ยืนยันลบเรื่อง '+id+' ?\nข้อมูลจะถูกลบถาวร')) return;
+  google.script.run.withSuccessHandler(loadAll).withFailureHandler(err).deleteReport(TOKEN,id);
+}
+
+/* ============ งานค้าง (ยังไม่เสร็จสิ้น) ============ */
+// งานค้าง = รับเรื่อง / รอชุดรับงาน / กำลังดำเนินการ (ทุกเดือน ไม่จำกัดเฉพาะเดือนนี้) — ไม่นับที่ปิดแล้ว (เสร็จสิ้น / ไม่อนุมัติ / ทำไม่ได้)
+const OPEN_ST=['รับเรื่อง','รอชุดรับงาน','กำลังดำเนินการ'], OLD_DAYS=7;
+let BK_F='all';
+function openJobs(){ return ALL.filter(function(r){return OPEN_ST.indexOf(r.status)>=0}).sort(function(a,b){return (a.ts||0)-(b.ts||0)}); }   // เก่าสุดขึ้นก่อน
+function ageDays(r){ return r.ts?Math.max(0,Math.floor((Date.now()-r.ts)/86400000)):0; }
+function ageLabel(d){ return d<1?'แจ้งวันนี้':'ค้าง '+d+' วัน'; }
+function backlogCardHtml(){
+  const bk=openJobs();
+  if(!bk.length) return '<div class="c c6 zero"><div class="big">0</div><div><div class="ttl">🎉 ไม่มีงานค้าง</div><span>ทุกเรื่องดำเนินการเสร็จสิ้นแล้ว</span></div></div>';
+  const n=function(s){return bk.filter(function(r){return r.status===s}).length}, old=bk.filter(function(r){return ageDays(r)>=OLD_DAYS}).length;
+  const pill=function(f,t,c){return '<span class="pill'+(c||'')+'" onclick="event.stopPropagation();openBacklog(\''+f+'\')">'+t+'</span>'};
+  return '<div class="c c6" onclick="openBacklog(\'all\')" role="button" tabindex="0">'
+    +'<div class="big">'+bk.length+'</div>'
+    +'<div><div class="ttl">⏳ งานค้าง (ยังไม่เสร็จสิ้น) · ทุกเดือน</div><div class="sub">'
+    +pill('รับเรื่อง','รออนุมัติ '+n('รับเรื่อง'))+pill('รอชุดรับงาน','รอชุดรับงาน '+n('รอชุดรับงาน'))+pill('กำลังดำเนินการ','กำลังดำเนินการ '+n('กำลังดำเนินการ'))
+    +(old?pill('old','ค้างนาน ≥ '+OLD_DAYS+' วัน: '+old,' red'):'')
+    +'</div></div><div class="go">กดดูรายละเอียด ›</div></div>';
+}
+function openBacklog(f){ BK_F=f||'all'; drawBacklog(); mod('mBacklog',1); $('mBacklog').scrollTop=0; }
+function bkFilter(f){ BK_F=f; drawBacklog(); }
+function drawBacklog(){
+  const all=openJobs(), cnt=function(s){return all.filter(function(r){return r.status===s}).length}, oldN=all.filter(function(r){return ageDays(r)>=OLD_DAYS}).length;
+  const chips=[['all','ทั้งหมด',all.length],['รับเรื่อง','รออนุมัติ',cnt('รับเรื่อง')],['รอชุดรับงาน','รอชุดรับงาน',cnt('รอชุดรับงาน')],['กำลังดำเนินการ','กำลังดำเนินการ',cnt('กำลังดำเนินการ')],['old','ค้างนาน ≥ '+OLD_DAYS+' วัน',oldN]];
+  bkTitle.textContent='⏳ งานค้าง '+all.length+' เรื่อง';
+  bkSub.textContent='เรียงจากค้างนานที่สุดก่อน · รวมทุกเดือน · ไม่นับเรื่องที่เสร็จสิ้น/ไม่อนุมัติ/ทำไม่ได้';
+  bkChips.innerHTML=chips.map(function(c){return '<button class="bk-chip'+(BK_F===c[0]?' on':'')+'" onclick="bkFilter(\''+c[0]+'\')">'+c[1]+' ('+c[2]+')</button>'}).join('');
+  const d=BK_F==='all'?all:BK_F==='old'?all.filter(function(r){return ageDays(r)>=OLD_DAYS}):all.filter(function(r){return r.status===BK_F});
+  const admin=ME&&ME.role==='admin';
+  bkList.innerHTML=d.length?d.map(function(r){
+    const a=ageDays(r), cls=a>=OLD_DAYS?'old':a>=3?'mid':'';
+    const tel=String(r.phone||'').replace(/[^\d+]/g,'');
+    const map=(r.lat!==''&&r.lat!=null&&r.lng!==''&&r.lng!=null)?'<a class="btn bn" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.lat)+','+encodeURIComponent(r.lng)+'">🧭 แผนที่</a>':'';
+    return '<div class="bk-item '+cls+'"><div class="bk-h"><b style="font-size:16px;color:var(--navy)">'+esc(r.id)+'</b>'
+      +'<span class="badge '+badgeOf(r.status)+'">'+esc(r.status)+'</span>'
+      +'<span class="badge '+(a>=OLD_DAYS?'b5':a>=3?'b2':'b1')+'">'+ageLabel(a)+'</span></div>'
+      +'<div class="bk-d"><b>📍 จุดที่ตัด:</b> '+esc(r.loc)+' · '+esc(r.moo)+'<br>'
+      +'<b>ประเภท:</b> '+(esc(r.type)||'-')+'<br>'
+      +'<b>ผู้แจ้ง:</b> '+esc(r.name)+' · '+(tel?'<a href="tel:'+esc(tel)+'" target="_top">📞 '+esc(r.phone)+'</a>':esc(r.phone))+'<br>'
+      +'<b>แจ้งเมื่อ:</b> '+esc(r.date)+'<br>'
+      +(r.note?'<b>รายละเอียด:</b> '+esc(r.note)+'<br>':'')
+      +(r.crew?'<b>ชุดที่รับผิดชอบ:</b> '+esc(r.crew)+(r.assigned?' <span class="mut">(มอบหมาย '+esc(r.assigned)+')</span>':'')+'<br>':'<span class="mut">ยังไม่ได้มอบหมายชุด</span><br>')
+      +(r.accepted?'<b>ชุดรับงานเมื่อ:</b> '+esc(r.accepted)+'<br>':'')
+      +(r.workNote?'<b>📝 คำสั่ง/กำหนดเสร็จ:</b> '+esc(r.workNote)+'<br>':'')
+      +'</div><div class="rowbtn" style="margin-top:8px"><button class="btn bo" onclick="openView('+jq(r.id)+')">ดูรายละเอียด</button>'
+      +(admin&&r.status==='รับเรื่อง'?'<button class="btn bg" onclick="openAssign('+jq(r.id)+')">✓ อนุมัติ+มอบหมาย</button><button class="btn br" onclick="openReject('+jq(r.id)+')">✕ ไม่อนุมัติ</button>':'')
+      +map+'</div></div>';
+  }).join(''):'<p style="text-align:center;padding:26px;color:var(--muted)">'+(all.length?'ไม่มีงานในหมวดนี้':'🎉 ไม่มีงานค้าง')+'</p>';
+}
+
+/* ============ แผนงานประจำ ============ */
+function loadPlans(){
+  loading('planTb');
+  google.script.run.withSuccessHandler(d=>{PLANS=d||[];drawPlans()})
+    .withFailureHandler(err).listPlans(TOKEN);
+}
+function drawPlans(){
+  const over=PLANS.filter(p=>p.diff<0).length, soon=PLANS.filter(p=>p.diff>=0&&p.diff<=7).length;
+  planWarn.innerHTML = (over||soon)
+    ? `<div class="redbox">🔴 เกินกำหนด <b>${over}</b> รายการ &nbsp;|&nbsp; 🟠 ใกล้ครบกำหนดภายใน 7 วัน <b>${soon}</b> รายการ</div>` : '';
+  planAlert.innerHTML = over ? `<div class="redbox">🔴 <b>แผนงานเกินกำหนด ${over} รายการ</b>
+    <button class="btn bn" style="margin-left:8px" onclick="sw(document.querySelector('[data-v=v3]'),'v3')">ดูแผนงาน</button></div>`:'';
+  planTb.innerHTML='<tr><th>ชื่อเส้นทาง/จุด</th><th>หมู่ที่</th><th>รอบตัด</th><th>ตัดล่าสุด</th><th>ครบกำหนดถัดไป</th><th>ชุดที่รับผิดชอบ</th><th>สถานะ</th><th>จัดการ</th></tr>'
+    + (PLANS.length? PLANS.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.moo)}</td><td>ทุก ${esc(p.cycle)} วัน</td>
+      <td>${esc(p.last)}</td><td>${esc(p.due)}</td><td>${esc(p.crew)}</td>
+      <td><span class="badge ${p.diff===null?'b1':p.diff<0?'b5':p.diff<=7?'b2':'b4'}">${esc(p.alert)}</span></td>
+      <td><div class="rowbtn"><button class="btn bg" onclick="doPlanDone(${jq(p.code)})">✓ ตัดแล้ว</button>
+      ${ME.role==='admin'?`<button class="btn br" onclick="openUrgent(${jq(p.code)})">🚨 สั่งตัดด่วน</button>
+      <button class="btn bw" onclick="openPostpone(${jq(p.code)})">⏱ เลื่อน</button>`:''}
+      <button class="btn bo" onclick="editPlan(${jq(p.code)})">แก้ไข</button></div></td></tr>`).join('')
+      : '<tr><td colspan="8" style="text-align:center;padding:26px;color:var(--muted)">ยังไม่มีแผนงาน กด “เพิ่มแผนงานใหม่”</td></tr>');
+  refreshPlanPins(false);
+}
+function newPlan(){
+  planTitle.textContent='เพิ่มแผนงานใหม่';plCode.value='';plName.value='';plMoo.value='';
+  plCycle.value=45;plLast.value=todayStr();plLat.value=plLng.value='';if(plCrew.options.length)plCrew.selectedIndex=0;
+  mod('mPlan',1);
+}
+function editPlan(code){
+  const p=PLANS.find(x=>x.code===code);
+  planTitle.textContent='แก้ไขแผนงาน';plCode.value=code;plName.value=p.name;
+  plMoo.value=p.moo;plCycle.value=p.cycle;plCrew.value=p.crew;
+  plLast.value=p.lastISO||todayStr();plLat.value=p.lat||'';plLng.value=p.lng||'';
+  mod('mPlan',1);
+}
+function doSavePlan(){
+  if(!plName.value.trim()){alert('กรุณากรอกชื่อเส้นทาง/จุด');return}
+  if(plLat.value.trim()||plLng.value.trim()){
+    const la=parseFloat(plLat.value), lo=parseFloat(plLng.value);
+    if(!(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180)){
+      alert('พิกัดไม่ถูกต้อง\nต้องกรอกทั้ง lat และ lng เป็นตัวเลข เช่น 19.16640 และ 99.90320\n(หรือกด "เลือกตำแหน่งจากแผนที่")');return}
+  }
+  google.script.run.withSuccessHandler(()=>{mod('mPlan',0);loadPlans()})
+    .withFailureHandler(err).savePlan(TOKEN,{code:plCode.value,name:plName.value,moo:plMoo.value,
+      cycle:plCycle.value,last:plLast.value,crew:plCrew.value,lat:plLat.value,lng:plLng.value});
+}
+function doPlanDone(code){
+  if(!confirm('บันทึกว่าดำเนินการตัดแล้ววันนี้?\nระบบจะคำนวณรอบถัดไปให้อัตโนมัติ')) return;
+  google.script.run.withSuccessHandler(loadPlans).withFailureHandler(err).planDone(TOKEN,code);
+}
+function openPostpone(code){
+  const p=PLANS.find(x=>x.code===code);
+  poCode.value=code;poName.textContent=p.name;poReason.value='';
+  mod('mPost',1);
+}
+function doPostpone(){
+  if(!poDate.value){alert('กรุณาเลือกวันครบกำหนดใหม่');return}
+  google.script.run.withSuccessHandler(()=>{mod('mPost',0);loadPlans()})
+    .withFailureHandler(err).planPostpone(TOKEN,poCode.value,poDate.value,poReason.value);
+}
+
+// ช่อง "หมู่ที่" ของแผนเป็นข้อความอิสระ (เช่น 1, 3) — แปลงเป็นชื่อเต็ม "หมู่ที่ 1 บ้าน..." เพื่อให้ตัวกรองตามหมู่ใช้ได้
+function mooLabel(raw){
+  const n=(String(raw==null?'':raw).match(/\d+/)||[])[0];
+  if(!n) return String(raw==null?'':raw);
+  const m=MOO.find(x=>x.split(' ')[0]===n);
+  return m?('หมู่ที่ '+m):String(raw);
+}
+function openUrgent(code){
+  const p=PLANS.find(x=>x.code===code); if(!p) return;
+  urgCode.value=code; urgName.textContent=p.name; urgNote.value='';
+  if(p.crew&&CREWS.indexOf(p.crew)>=0) urgCrew.value=p.crew;
+  mod('mUrgent',1);
+}
+function doUrgent(){
+  const p=PLANS.find(x=>x.code===urgCode.value); if(!p) return;
+  if(!urgCrew.value){alert('กรุณาเลือกชุดตัดหญ้า');return}
+  if(!confirm('สั่ง "'+urgCrew.value+'" ไปตัดด่วนวันนี้\n'+p.name+'\n\nยืนยันหรือไม่?')) return;
+  const b=$('btnUrgent'); b.disabled=true;
+  gs('planUrgent',[TOKEN,urgCode.value,urgCrew.value,urgNote.value,mooLabel(p.moo)], r=>{
+    b.disabled=false; mod('mUrgent',0); loadPlans(); loadAll();
+    alert('สั่งตัดด่วนเรียบร้อย\nเลขที่เรื่อง '+r.id+'\nมอบหมายให้ '+urgCrew.value+' — กำหนดเสร็จวันนี้\n\n(เมื่อชุดตัดหญ้าปิดงาน ระบบจะบันทึกแผนว่าตัดแล้วให้อัตโนมัติ)');
+  }, e=>{ b.disabled=false; err(e); });
+}
+
+/* ============ ผู้ใช้งาน ============ */
+function loadUsers(){
+  loading('userTb');
+  google.script.run.withSuccessHandler(d=>{
+    USERS=d||[];
+    const cs=[...new Set(USERS.map(u=>u.crew).filter(String))];
+    if(cs.length) CREWS=[...new Set([...CREWS,...cs])];
+    fillCrewSelects();drawUsers();
+  }).withFailureHandler(err).listUsers(TOKEN);
+}
+function drawUsers(){
+  const RN={admin:['แอดมิน','b6'],officer:['เจ้าหน้าที่','b3'],crew:['ชุดตัดหญ้า','b4']};
+  userTb.innerHTML='<tr><th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>ระดับสิทธิ์</th><th>ชุด</th><th>เบอร์โทร</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th>จัดการ</th></tr>'
+    + USERS.map(u=>{const r=RN[u.role]||['-','b1'];
+      return `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td>
+        <td><span class="badge ${r[1]}">${r[0]}</span></td><td>${esc(u.crew)||'-'}</td>
+        <td>${esc(u.phone)||'-'}</td>
+        <td><span class="badge ${u.status==='ใช้งาน'?'b4':'b5'}">${esc(u.status)}</span></td>
+        <td>${esc(u.last)||'-'}</td>
+        <td><div class="rowbtn"><button class="btn bw" onclick="editUser(${jq(u.username)})">แก้ไข</button>
+        ${u.username!=='admin'?`<button class="btn br" onclick="doDelUser(${jq(u.username)})">ลบ</button>`:''}
+        </div></td></tr>`}).join('');
+}
+function crewField(){crewBox.style.display=(usRole.value==='crew'?'block':'none')}
+function newUser(){
+  userTitle.textContent='เพิ่มผู้ใช้งานใหม่';usU.disabled=false;
+  usU.value=usName.value=usPhone.value=usCrew.value='';usPwd.value='a12345';
+  usRole.value='crew';usStatus.value='ใช้งาน';crewField();mod('mUser',1);
+}
+function editUser(un){
+  const u=USERS.find(x=>x.username===un);
+  userTitle.textContent='แก้ไขผู้ใช้งาน';usU.value=un;usU.disabled=true;
+  usName.value=u.name;usPhone.value=u.phone;usRole.value=u.role;
+  usCrew.value=u.crew||'';usStatus.value=u.status;usPwd.value='';
+  crewField();mod('mUser',1);
+}
+function doSaveUser(){
+  if(!usU.value.trim()||!usName.value.trim()){alert('กรุณากรอกชื่อผู้ใช้และชื่อ-สกุล');return}
+  google.script.run.withSuccessHandler(()=>{mod('mUser',0);loadUsers()})
+    .withFailureHandler(err).saveUser(TOKEN,{username:usU.value.trim(),name:usName.value.trim(),
+      password:usPwd.value,role:usRole.value,crew:usCrew.value,phone:usPhone.value,status:usStatus.value});
+}
+function doDelUser(un){
+  if(!confirm('ยืนยันลบผู้ใช้ '+un+' ?')) return;
+  google.script.run.withSuccessHandler(loadUsers).withFailureHandler(err).deleteUser(TOKEN,un);
+}
+function doChangePwd(){
+  if(pwNew.value.length<5){pwMsg.textContent='รหัสผ่านใหม่ต้องยาวอย่างน้อย 5 ตัว';return}
+  if(pwNew.value!==pwNew2.value){pwMsg.textContent='รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน';return}
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok){pwMsg.textContent=r.msg;return}
+    mod('mPwd',0);alert('เปลี่ยนรหัสผ่านเรียบร้อย');
+  }).withFailureHandler(err).changePassword(TOKEN,pwOld.value,pwNew.value);
+}
+function doBackup(){
+  if(!confirm('สร้างไฟล์สำรองข้อมูลทั้งหมดลง Google Drive?')) return;
+  google.script.run.withSuccessHandler(r=>{
+    if(confirm('สำรองข้อมูลเรียบร้อย\nต้องการเปิดไฟล์สำรองหรือไม่?')){
+      if(!window.open(r.url)) prompt('เบราว์เซอร์บล็อกหน้าต่างใหม่ — คัดลอกลิงก์นี้ไปเปิดเอง:', r.url);
+    }
+  }).withFailureHandler(err).backupAll(TOKEN);
+}
+
+/* ============ รายงาน ============ */
+function monthData(){
+  const [y,m]=rmonth.value.split('-').map(Number);
+  return {y,m,list:ALL.filter(r=>{const d=new Date(r.ts);return d.getFullYear()===y&&d.getMonth()===m})};
+}
+function build(k){
+  k=k||rtype.value;
+  const {y,m,list}=monthData();
+  const label=TH_FULL[m]+' '+(y+543);
+  const n=s=>list.filter(r=>r.status===s).length;
+  const pc=v=>list.length?(v/list.length*100).toFixed(1):'0.0';
+  let t='',b='';
+
+  if(k==='month'){
+    t='รายงานสรุปผลการดำเนินงานตัดหญ้าพื้นที่สาธารณะ<br>ประจำเดือน '+label;
+    const dn=list.filter(r=>r.status==='เสร็จสิ้น'&&r.doneTs);
+    const avg=dn.length?(dn.reduce((s,r)=>s+(new Date(r.doneTs)-new Date(r.ts))/86400000,0)/dn.length).toFixed(1):'-';
+    b=`<h4 style="color:#1B3A6B;margin:4px 0 8px">ส่วนที่ 1 · สรุปภาพรวม</h4>
+      <table class="tb"><tr><th>รายการ</th><th style="text-align:right">จำนวน (เรื่อง)</th><th style="text-align:right">ร้อยละ</th></tr>
+      <tr><td>เรื่องแจ้งทั้งหมด</td><td style="text-align:right">${list.length}</td><td style="text-align:right">100.0</td></tr>
+      <tr><td>ดำเนินการเสร็จสิ้น</td><td style="text-align:right">${n('เสร็จสิ้น')}</td><td style="text-align:right">${pc(n('เสร็จสิ้น'))}</td></tr>
+      <tr><td>อยู่ระหว่างดำเนินการ</td><td style="text-align:right">${n('กำลังดำเนินการ')}</td><td style="text-align:right">${pc(n('กำลังดำเนินการ'))}</td></tr>
+      <tr><td>รอชุดรับงาน / รออนุมัติ</td><td style="text-align:right">${n('รับเรื่อง')+n('รอชุดรับงาน')}</td><td style="text-align:right">${pc(n('รับเรื่อง')+n('รอชุดรับงาน'))}</td></tr>
+      <tr><td>ไม่อนุมัติ / ไม่สามารถดำเนินการได้</td><td style="text-align:right">${n('ไม่อนุมัติ')+n('ไม่สามารถดำเนินการได้')}</td><td style="text-align:right">${pc(n('ไม่อนุมัติ')+n('ไม่สามารถดำเนินการได้'))}</td></tr>
+      <tr style="background:#eef2f8"><td><b>ระยะเวลาดำเนินการเฉลี่ย</b></td><td colspan="2" style="text-align:right"><b>${avg} วันต่อเรื่อง</b></td></tr>
+      </table>
+      <h4 style="color:#1B3A6B;margin:18px 0 8px">ส่วนที่ 2 · รายละเอียดเรื่องแจ้งทั้งหมด จำนวน ${list.length} เรื่อง</h4>
+      <table class="tb detail"><tr><th>ลำดับ</th><th>เลขที่เรื่อง</th><th>วันเวลาที่แจ้ง</th><th>ผู้แจ้ง</th><th>หมู่</th>
+      <th>จุดที่ดำเนินการ</th><th>ประเภท</th><th>ผู้ดำเนินการ</th><th>วันเวลาที่เสร็จ</th><th>สถานะ</th></tr>`
+      + (list.length? list.map((r,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(r.id)}</td><td>${esc(r.date)}</td>
+        <td>${esc(r.name)}</td><td style="text-align:center">${mooNo(r.moo)}</td><td>${esc(r.loc)}</td>
+        <td>${esc(r.type)}</td><td>${esc(r.crew)||'-'}</td><td>${esc(r.done)||'-'}</td><td>${esc(r.status)}</td></tr>`).join('')
+        :'<tr><td colspan="10" style="text-align:center;padding:20px">ไม่มีข้อมูลในเดือนนี้</td></tr>')
+      + '</table>';
+  }
+  else if(k==='moo'){
+    t='รายงานสรุปเรื่องแจ้งตัดหญ้าแยกตามหมู่บ้าน<br>ประจำเดือน '+label;
+    b='<table class="tb"><tr><th>หมู่ที่</th><th>ชื่อหมู่บ้าน</th><th style="text-align:right">แจ้ง</th><th style="text-align:right">เสร็จสิ้น</th><th style="text-align:right">คงเหลือ</th></tr>'
+      + MOO.map((mm,i)=>{const g=list.filter(r=>mooNo(r.moo)===i+1);
+          const d=g.filter(r=>r.status==='เสร็จสิ้น').length;
+          return `<tr><td>${i+1}</td><td>${mm.split(' ').slice(1).join(' ')}</td>
+            <td style="text-align:right">${g.length}</td><td style="text-align:right">${d}</td>
+            <td style="text-align:right">${g.length-d}</td></tr>`}).join('')
+      + `<tr style="background:#eef2f8"><td colspan="2"><b>รวม</b></td>
+         <td style="text-align:right"><b>${list.length}</b></td>
+         <td style="text-align:right"><b>${n('เสร็จสิ้น')}</b></td>
+         <td style="text-align:right"><b>${list.length-n('เสร็จสิ้น')}</b></td></tr></table>`;
+  }
+  else if(k==='status'){
+    t='รายงานสรุปเรื่องแจ้งตัดหญ้าแยกตามสถานะ<br>ประจำเดือน '+label;
+    const S=['รับเรื่อง','รอชุดรับงาน','กำลังดำเนินการ','เสร็จสิ้น','ไม่อนุมัติ','ไม่สามารถดำเนินการได้'];
+    b='<table class="tb"><tr><th>สถานะ</th><th style="text-align:right">จำนวน</th><th style="text-align:right">ร้อยละ</th></tr>'
+      + S.map(s=>`<tr><td>${s}</td><td style="text-align:right">${n(s)}</td><td style="text-align:right">${pc(n(s))}</td></tr>`).join('')
+      + `<tr style="background:#eef2f8"><td><b>รวม</b></td><td style="text-align:right"><b>${list.length}</b></td><td style="text-align:right"><b>100.0</b></td></tr></table>`;
+  }
+  else if(k==='crew'){
+    t='รายงานสรุปผลงานรายชุดตัดหญ้า<br>ประจำเดือน '+label;
+    b='<table class="tb"><tr><th>ชุด</th><th style="text-align:right">รับงาน</th><th style="text-align:right">เสร็จ</th><th style="text-align:right">กำลังทำ</th><th style="text-align:right">ทำไม่ได้</th><th style="text-align:right">เฉลี่ย/งาน</th></tr>'
+      + CREWS.map(c=>{const j=list.filter(r=>r.crew===c);
+          const dn=j.filter(r=>r.status==='เสร็จสิ้น'&&r.doneTs);
+          const avg=dn.length?(dn.reduce((s,r)=>s+(new Date(r.doneTs)-new Date(r.ts))/86400000,0)/dn.length).toFixed(1)+' วัน':'-';
+          return `<tr><td>${esc(c)}</td><td style="text-align:right">${j.length}</td><td style="text-align:right">${dn.length}</td>
+            <td style="text-align:right">${j.filter(r=>r.status==='กำลังดำเนินการ').length}</td>
+            <td style="text-align:right">${j.filter(r=>r.status==='ไม่สามารถดำเนินการได้').length}</td>
+            <td style="text-align:right">${avg}</td></tr>`}).join('') + '</table>';
+  }
+  else if(k==='plan'){
+    t='ตารางแผนงานตัดหญ้าประจำ พื้นที่สาธารณะ<br>เทศบาลตำบลท่าวังทอง';
+    b='<table class="tb"><tr><th>ชื่อเส้นทาง/จุด</th><th>หมู่ที่</th><th>รอบตัด</th><th>ตัดล่าสุด</th><th>ครบกำหนดถัดไป</th><th>ชุด</th><th>สถานะ</th></tr>'
+      + (PLANS.length? PLANS.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.moo)}</td><td>${esc(p.cycle)} วัน</td>
+          <td>${esc(p.last)}</td><td>${esc(p.due)}</td><td>${esc(p.crew)}</td><td>${esc(p.alert)}</td></tr>`).join('')
+          :'<tr><td colspan="7" style="text-align:center;padding:20px">ยังไม่มีแผนงาน</td></tr>') + '</table>';
+  }
+  ptitle.innerHTML=t; pbody.innerHTML=b;
+  pdate.textContent=thDT(new Date());
+  signBox.style.display=NO_SIGN.indexOf(k)>=0?'none':'flex';
+}
+function preview(){
+  build();
+  // ตัด id ออกจากสำเนา ไม่งั้น id ซ้ำ (ptitle/pbody/signBox...) ทำให้ดูตัวอย่าง/พิมพ์ครั้งที่ 2 ได้ข้อมูลเก่าและเกิด error
+  pv.innerHTML='<div style="padding:18px;background:#fff">'+$('paper').innerHTML.replace(/\sid="[^"]*"/g,'')+'</div>';
+  pv.scrollIntoView({behavior:'smooth'});
+}
+function printDoc(k){build(k);setTimeout(()=>window.print(),150)}
+
+/* ============ แผนที่ (Leaflet โหลดตอนใช้งานเท่านั้น — ไม่ทำให้หน้าค้างถ้าเน็ตช้า) ============ */
+const LEAF=[
+  {js:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',      css:'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'},
+  {js:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js', css:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'},
+  {js:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',                 css:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'}
+];
+function loadScript(src,ms){
+  return new Promise(function(ok,no){
+    const s=document.createElement('script'); let t;
+    const kill=function(){ clearTimeout(t); s.onload=s.onerror=null; };
+    t=setTimeout(function(){ kill(); s.remove(); no(new Error('timeout')); },ms);
+    s.onload=function(){ kill(); ok(); };
+    s.onerror=function(){ kill(); s.remove(); no(new Error('error')); };
+    s.async=true; s.src=src; document.head.appendChild(s);
+  });
+}
+let leafPromise=null;
+function loadLeaflet(){
+  if(window.L && L.map) return Promise.resolve();
+  if(leafPromise) return leafPromise;
+  leafPromise=(async function(){
+    for(const c of LEAF){
+      try{
+        await loadScript(c.js,8000);
+        if(window.L && L.map){ const l=document.createElement('link'); l.rel='stylesheet'; l.href=c.css; document.head.appendChild(l); return; }
+      }catch(e){ /* ลองแหล่งถัดไป */ }
+    }
+    throw new Error('load leaflet failed');
+  })().catch(function(e){ leafPromise=null; throw e; });
+  return leafPromise;
+}
+const MAP_DEFAULT=[19.1664,99.9032];
+// พื้นแผนที่ 2 แบบ: OSM (ปกติ) และภาพดาวเทียม Esri + ชื่อสถานที่/ถนนซ้อนทับ (เปิด/ปิดได้ด้วยปุ่ม)
+function mkLayers(onFail){
+  const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19});
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {attribution:'ภาพดาวเทียม © Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:19});
+  const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    {maxNativeZoom:18,maxZoom:19,zIndex:5});
+  let ok=0,bad=0;
+  sat.on('tileload',function(){ ok++; });
+  sat.on('tileerror',function(){ bad++; if(bad>=6 && ok===0 && onFail) onFail(); });   // ภาพดาวเทียมไม่มาเลย -> แจ้งผู้ใช้
+  return {osm:osm,sat:sat,lab:lab};
+}
+function setSatOn(map,ly,on){
+  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.lab.addTo(map); }
+  else  { map.removeLayer(ly.sat); map.removeLayer(ly.lab); ly.osm.addTo(map); }
+}
+function satBtn(id,on){ const b=$(id); b.textContent='🛰️ ภาพดาวเทียม: '+(on?'เปิด':'ปิด'); b.classList.toggle('on',on); }
+function satWarn(id){ const m=$(id); m.textContent='โหลดภาพดาวเทียมไม่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) — ลองกดปุ่มปิดแล้วเปิดใหม่'; m.style.display='block'; }
+
+/* ---------- แผนที่ภาพรวมแผนงาน ---------- */
+let planMap=null, planGrp=null, planLy=null, planSat=false, planMapHidden=false, planNeedFit=false;
+function planMsg(html){ const m=$('planMapMsg'); m.style.display=html?'block':'none'; m.innerHTML=html||''; }
+function showPlanMap(){
+  if(planMapHidden) return;
+  if(planMap){ planMap.invalidateSize(); return; }
+  planMsg('<div class="spin"></div><br>กำลังโหลดแผนที่...');
+  loadLeaflet().then(function(){
+    if(planMap) return;
+    planMap=L.map('planMap').setView(MAP_DEFAULT,13);
+    planLy=mkLayers(function(){ satWarn('planSatMsg'); });
+    setSatOn(planMap,planLy,planSat);
+    planGrp=L.layerGroup().addTo(planMap);
+    planNeedFit=true; planMsg('');
+    setTimeout(function(){ planMap.invalidateSize(); refreshPlanPins(true); },120);
+  }).catch(function(){
+    planMsg('ไม่สามารถโหลดแผนที่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) <button class="btn bn" onclick="showPlanMap()">🔄 ลองใหม่</button>');
+  });
+}
+function togglePlanMap(){
+  planMapHidden=!planMapHidden;
+  $('planMapWrap').style.display=planMapHidden?'none':'block';
+  $('btnPlanMap').textContent=planMapHidden?'แสดงแผนที่':'ซ่อนแผนที่';
+  if(!planMapHidden) showPlanMap();
+}
+function togglePlanSat(){
+  planSat=!planSat; satBtn('btnPlanSat',planSat); $('planSatMsg').style.display='none';
+  if(planMap && planLy) setSatOn(planMap,planLy,planSat);
+}
+function planColor(p){ return (p.diff==null) ? '#8894a8' : p.diff<0 ? '#C23B22' : p.diff<=7 ? '#E08A00' : '#1E8E5A'; }
+function planLL(p){ const la=parseFloat(p.lat), lo=parseFloat(p.lng); return (isFinite(la)&&isFinite(lo)) ? [la,lo] : null; }
+function planPopup(p){
+  const cls=(p.diff==null)?'b1':p.diff<0?'b5':p.diff<=7?'b2':'b4';
+  return '<div style="min-width:210px;font-family:inherit"><b>'+esc(p.name)+'</b><br>หมู่ที่ '+(esc(p.moo)||'-')+' · ทุก '+esc(p.cycle)+' วัน'
+    +'<br>ตัดล่าสุด: '+(esc(p.last)||'-')+'<br>ครบกำหนด: '+(esc(p.due)||'-')+' <span class="badge '+cls+'">'+esc(p.alert)+'</span>'
+    +'<br>ชุด: '+(esc(p.crew)||'-')
+    +'<div class="rowbtn" style="margin-top:8px"><button class="btn bg" onclick="doPlanDone('+jq(p.code)+')">✓ ตัดแล้ว</button>'
+    +(ME&&ME.role==='admin'?'<button class="btn br" onclick="openUrgent('+jq(p.code)+')">🚨 สั่งตัดด่วน</button>':'')
+    +'<button class="btn bo" onclick="editPlan('+jq(p.code)+')">แก้ไข</button></div></div>';
+}
+function refreshPlanPins(fit){
+  if(!planMap||!planGrp) return;
+  planGrp.clearLayers();
+  const pts=[]; let miss=0;
+  PLANS.forEach(function(p){
+    const ll=planLL(p); if(!ll){ miss++; return; }
+    pts.push(ll);
+    const m=L.circleMarker(ll,{radius:12,color:'#fff',weight:3,fillColor:planColor(p),fillOpacity:1});
+    m.bindTooltip(p.name);
+    m.bindPopup(planPopup(p));
+    planGrp.addLayer(m);
+  });
+  $('planMapInfo').textContent = PLANS.length
+    ? 'แสดง '+pts.length+' จาก '+PLANS.length+' แผน'+(miss?' · '+miss+' แผนยังไม่ได้ระบุพิกัด (กด “แก้ไข” แล้วเลือกตำแหน่งจากแผนที่)':'')
+    : 'ยังไม่มีแผนงาน';
+  if(fit||planNeedFit){
+    if(pts.length>1) planMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16});
+    else if(pts.length===1) planMap.setView(pts[0],16);
+    else planMap.setView(MAP_DEFAULT,13);
+    if(pts.length) planNeedFit=false;
+  }
+}
+
+/* ---------- เลือก/เลื่อนตำแหน่งบนแผนที่ (ใช้ทั้งฟอร์มแผนงาน และหน้าแก้ไขเรื่องแจ้ง) ---------- */
+let pickMap=null, pickLy=null, pickMk=null, pickOrigMk=null, pickLL=null, pickSat=false, pickCb=null, pickArgs=null, EDIT_ORIG=null;
+function fmtLL(ll){ return ll.lat.toFixed(6)+', '+ll.lng.toFixed(6); }
+function setPick(ll){
+  pickLL={lat:ll.lat,lng:ll.lng};
+  if(pickMk) pickMk.setLatLng([ll.lat,ll.lng]);
+  else pickMk=L.circleMarker([ll.lat,ll.lng],{radius:13,color:'#fff',weight:3,fillColor:'#C23B22',fillOpacity:1}).addTo(pickMap);
+  $('pickInfo').textContent='ตำแหน่งที่เลือก: '+fmtLL(pickLL);
+  $('btnPickOk').disabled=false;
+}
+// init = หมุดเริ่มต้น (สีแดง, ขยับได้ด้วยการคลิกตำแหน่งใหม่) / orig = ตำแหน่งเดิมที่ได้รับแจ้ง (สีเทา ไว้เทียบ) / cb(ll) เรียกตอนกด "ใช้ตำแหน่งนี้"
+function openPick(init, cb, orig, title){
+  pickArgs=[init,cb,orig,title]; pickCb=cb; pickLL=null;
+  $('pickTitle').textContent=title||'🗺️ เลือกตำแหน่งจากแผนที่';
+  mod('mPick',1); $('btnPickOk').disabled=true;
+  $('pickInfo').textContent = init ? 'คลิก/แตะตำแหน่งใหม่บนแผนที่เพื่อเลื่อนหมุดสีแดง' : 'คลิก/แตะบนแผนที่เพื่อปักหมุดตำแหน่ง';
+  const msg=$('pickMsg'); msg.style.display='block'; msg.innerHTML='<div class="spin"></div><br>กำลังโหลดแผนที่...';
+  loadLeaflet().then(function(){
+    if(!pickMap){
+      pickMap=L.map('pickMap').setView(MAP_DEFAULT,14);
+      pickLy=mkLayers(function(){ satWarn('pickSatMsg'); });
+      setSatOn(pickMap,pickLy,pickSat);
+      pickMap.on('click',function(e){ setPick(e.latlng); });
+    }
+    [pickMk,pickOrigMk].forEach(function(m){ if(m) pickMap.removeLayer(m); }); pickMk=null; pickOrigMk=null;
+    msg.style.display='none';
+    setTimeout(function(){
+      pickMap.invalidateSize();
+      if(orig){    // หมุดเทา = ตำแหน่งเดิมที่ได้รับแจ้ง (อยู่ใต้หมุดแดง พอเลื่อนหมุดแดงไปแล้วจะเห็นจุดเดิมให้เทียบ)
+        pickOrigMk=L.circleMarker([orig.lat,orig.lng],{radius:9,color:'#fff',weight:2,fillColor:'#8894a8',fillOpacity:1}).addTo(pickMap);
+        pickOrigMk.bindTooltip('ตำแหน่งเดิมที่ได้รับแจ้ง');
+      }
+      const base=init||orig;
+      if(base) pickMap.setView([base.lat,base.lng],17); else pickMap.setView(MAP_DEFAULT,14);
+      if(init) setPick(init);
+    },120);
+  }).catch(function(){
+    msg.innerHTML='ไม่สามารถโหลดแผนที่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) <button class="btn bn" onclick="openPick.apply(null,pickArgs)">🔄 ลองใหม่</button>';
+  });
+}
+function llFrom(latId,lngId){ const la=parseFloat($(latId).value), lo=parseFloat($(lngId).value); return (isFinite(la)&&isFinite(lo))?{lat:la,lng:lo}:null; }
+function openPickFor(latId,lngId){          // ฟอร์มแผนงาน
+  openPick(llFrom(latId,lngId), function(ll){ $(latId).value=ll.lat.toFixed(6); $(lngId).value=ll.lng.toFixed(6); }, null);
+}
+function openEditPick(){                    // หน้าแก้ไขเรื่องแจ้ง: แสดงจุดที่ได้รับแจ้ง (เทา) แล้วเลื่อนเป็นจุดใหม่ (แดง)
+  openPick(llFrom('edLat','edLng'), function(ll){ $('edLat').value=ll.lat.toFixed(6); $('edLng').value=ll.lng.toFixed(6); },
+           EDIT_ORIG, '📍 จุดตัดหญ้าที่ได้รับแจ้ง — เลื่อนจุดบนแผนที่');
+}
+function togglePickSat(){
+  pickSat=!pickSat; satBtn('btnPickSat',pickSat); $('pickSatMsg').style.display='none';
+  if(pickMap && pickLy) setSatOn(pickMap,pickLy,pickSat);
+}
+function pickApply(){
+  if(!pickLL) return;
+  const ll=pickLL; mod('mPick',0);
+  if(pickCb) pickCb(ll);
+}
+
+/* ============ เริ่มทำงาน ============ */
+(function boot(){
+  try{ setLogo(LOGO_FALLBACK); }catch(e){ console.error(e); }
+  [['plLat','plLng'],['edLat','edLng']].forEach(function(pr){
+    const la=$(pr[0]), lo=$(pr[1]);
+    la.addEventListener('input',function(){
+      const m=la.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if(m){ la.value=m[1]; lo.value=m[2]; }
+    });
+  });
+  checkVersion();
+  gs('getLogo',[],function(u){ if(u) setLogo(u); });
+  // มาจากหน้าแรกพร้อมรหัสส่งต่อเซสชัน -> เข้าหน้าจัดการทันที ไม่ต้องล็อกอินซ้ำ
+  if(window.__HANDOFF){
+    const code=window.__HANDOFF; window.__HANDOFF='';
+    lgMsg.textContent='กำลังเข้าสู่ระบบ...';
+    gs('redeemHandoff',[code],function(r){ if(r&&r.ok) enterApp(r); else lgMsg.textContent=''; },function(){ lgMsg.textContent=''; });
+  }
+  gs('getAppUrl',[],function(u){
+    APP_URL=u||'';
+    if(APP_URL){ const a=$('homeLink'); a.href=APP_URL; a.style.display='block'; }
+  });
+})();
+</script>
+</body>
+</html>
