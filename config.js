@@ -2,5 +2,5 @@
    API_URL = ลิงก์ Web App ของ Google Apps Script (ได้จากขั้น Deploy → New deployment → Web app)
    หน้าตาลิงก์: https://script.google.com/macros/s/xxxxxxxxxxxx/exec  (ต้องลงท้ายด้วย /exec) */
 window.APP_CONFIG = {
-  API_URL: 'วางลิงก์ Web App ที่นี่'
+  API_URL: 'https://script.google.com/macros/s/AKfycbyLPDVprGNdRxPA1eLYhz6J1goTboIaKAfmr5_hIa3wDMVEsC12Dyq_ORYcXDSesbxW/exec'
 };
