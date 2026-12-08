@@ -127,6 +127,8 @@ button:disabled{opacity:.6;cursor:wait}
 .maplegend i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:2px solid #fff;box-shadow:0 0 0 1px #99a}
 .mapwrap{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;border:1px solid #e2e7f0}
 #planMap{height:420px;background:#e9edf3}
+#dashMap{height:min(62vh,480px);min-height:320px;background:#e9edf3}
+.mapcard select{padding:7px 10px;border:2px solid var(--line);border-radius:9px;font-size:14px;background:#fff}
 #pickMap{height:min(58vh,480px);min-height:300px;background:#e9edf3}
 .mapmsg{padding:22px;text-align:center;color:var(--muted)}
 #verBanner{position:fixed;left:0;right:0;top:0;z-index:5000;background:#C23B22;color:#fff;padding:10px 42px 10px 14px;font-size:14px;line-height:1.55;display:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
@@ -191,6 +193,27 @@ button:disabled{opacity:.6;cursor:wait}
   <h2 id="dashTitle">ภาพรวม</h2>
   <div class="cards" id="dashCards"></div>
   <div id="planAlert"></div>
+
+  <div class="mapcard">
+    <div class="mapcard-h"><b>🗺️ แผนที่จุดตัดหญ้า</b><span class="mapinfo" id="dashMapInfo"></span>
+      <span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <select id="dmFilter" onchange="refreshDashPins(true)">
+          <option value="open">งานค้าง (ยังไม่เสร็จสิ้น)</option>
+          <option value="month">เรื่องที่แจ้งเดือนนี้</option>
+          <option value="done">เสร็จสิ้นแล้ว</option>
+          <option value="all">ทุกเรื่อง</option></select>
+        <button class="btn bo" onclick="refreshDashPins(true)">🎯 ดูทั้งหมด</button>
+        <button class="btn bo" id="btnDashMap" onclick="toggleDashMap()">ซ่อนแผนที่</button></span></div>
+    <div id="dashMapWrap">
+      <div class="maplegend"><span><i style="background:#8894a8"></i>รับเรื่อง (รออนุมัติ)</span><span><i style="background:#E08A00"></i>รอชุดรับงาน</span>
+        <span><i style="background:#5B7FC7"></i>กำลังดำเนินการ</span><span><i style="background:#1E8E5A"></i>เสร็จสิ้น</span>
+        <span><i style="background:#C23B22"></i>ไม่อนุมัติ / ทำไม่ได้</span><span><i style="background:#fff;box-shadow:0 0 0 3px #C9A227"></i>ขอบทอง = ค้างนาน</span></div>
+      <div id="dashMapMsg" class="mapmsg" style="display:none"></div>
+      <div class="mapwrap"><div id="dashMap"></div>
+        <button class="map-btn" id="btnDashSat" onclick="toggleDashSat()">🛰️ ภาพดาวเทียม: ปิด</button>
+        <div class="sat-msg" id="dashSatMsg" style="display:none"></div></div>
+    </div>
+  </div>
   <h3>เรื่องใหม่ที่รออนุมัติ</h3>
   <div class="scroll"><table class="tb" id="pendTb"></table></div>
   <h3>จำนวนเรื่องแจ้งแยกตามหมู่บ้าน (เดือนนี้)</h3>
@@ -541,6 +564,7 @@ function toGate(msg){
   ['allTb','pendTb','planTb','userTb','crewTb'].forEach(id=>{$(id).innerHTML=''});
   pv.innerHTML='';
   if(planGrp) planGrp.clearLayers();
+  if(dashGrp) dashGrp.clearLayers();
   $('app').style.display='none'; $('gate').style.display='flex';
   lgP.value=''; lgMsg.textContent=msg||'';
   ['mBacklog','mAssign','mReject','mView','mEdit','mPlan','mPick','mPost','mUrgent','mUser','mPwd'].forEach(id=>mod(id,0));
@@ -554,6 +578,7 @@ function sw(b,id){
   document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));$(id).classList.add('on');
   scrollTo(0,0);
+  if(id==='v1') setTimeout(function(){ if(dashMap) dashMap.invalidateSize(); },80);
   if(id==='v3') setTimeout(showPlanMap,80);      // แผนที่ภาพรวมแผนงาน (โหลด Leaflet ตอนเปิดแท็บนี้)
 }
 function initUI(){
@@ -625,6 +650,7 @@ function drawDash(){
           <td>${j.filter(r=>r.status==='กำลังดำเนินการ').length}</td>
           <td>${j.filter(r=>r.status==='ไม่สามารถดำเนินการได้').length}</td><td>${avg}</td></tr>`;
       }).join('');
+  showDashMap();                                   // แผนที่จุดตัดหญ้า (โหลด Leaflet ครั้งแรกแล้วค่อยวางหมุด)
 }
 
 /* ============ ตารางเรื่องแจ้งทั้งหมด ============ */
@@ -1104,6 +1130,81 @@ function refreshPlanPins(fit){
     else if(pts.length===1) planMap.setView(pts[0],16);
     else planMap.setView(MAP_DEFAULT,13);
     if(pts.length) planNeedFit=false;
+  }
+}
+
+/* ---------- แผนที่จุดตัดหญ้าบนแดชบอร์ด (หมุดเรื่องแจ้งตามสถานะ) ---------- */
+let dashMap=null, dashGrp=null, dashLy=null, dashSat=false, dashMapHidden=false, dashNeedFit=true;
+const DM_OPEN=['รับเรื่อง','รอชุดรับงาน','กำลังดำเนินการ'];
+function dmColor(s){ return s==='เสร็จสิ้น'?'#1E8E5A' : s==='กำลังดำเนินการ'?'#5B7FC7' : s==='รอชุดรับงาน'?'#E08A00'
+  : (s==='ไม่อนุมัติ'||s==='ไม่สามารถดำเนินการได้')?'#C23B22' : '#8894a8'; }
+function dmMsg(html){ const m=$('dashMapMsg'); m.style.display=html?'block':'none'; m.innerHTML=html||''; }
+function showDashMap(){
+  if(dashMapHidden) return;
+  if(dashMap){ dashMap.invalidateSize(); refreshDashPins(false); return; }
+  dmMsg('<div class="spin"></div><br>กำลังโหลดแผนที่...');
+  loadLeaflet().then(function(){
+    if(dashMap) return;
+    dashMap=L.map('dashMap').setView(MAP_DEFAULT,13);
+    dashLy=mkLayers(function(){ satWarn('dashSatMsg'); });
+    setSatOn(dashMap,dashLy,dashSat);
+    dashGrp=L.layerGroup().addTo(dashMap);
+    dmMsg('');
+    setTimeout(function(){ dashMap.invalidateSize(); refreshDashPins(true); },120);
+  }).catch(function(){
+    dmMsg('ไม่สามารถโหลดแผนที่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) <button class="btn bn" onclick="showDashMap()">🔄 ลองใหม่</button>');
+  });
+}
+function toggleDashMap(){
+  dashMapHidden=!dashMapHidden;
+  $('dashMapWrap').style.display=dashMapHidden?'none':'block';
+  $('btnDashMap').textContent=dashMapHidden?'แสดงแผนที่':'ซ่อนแผนที่';
+  if(!dashMapHidden) showDashMap();
+}
+function toggleDashSat(){
+  dashSat=!dashSat; satBtn('btnDashSat',dashSat); $('dashSatMsg').style.display='none';
+  if(dashMap && dashLy) setSatOn(dashMap,dashLy,dashSat);
+}
+function dmLL(r){ const la=parseFloat(r.lat), lo=parseFloat(r.lng);
+  return (isFinite(la)&&isFinite(lo)&&(la||lo)) ? [la,lo] : null; }
+function dmPicked(){
+  const f=dmFilter.value, now=new Date(), m=now.getMonth(), y=now.getFullYear();
+  return ALL.filter(function(r){
+    if(f==='open')  return DM_OPEN.indexOf(r.status)>=0;
+    if(f==='done')  return r.status==='เสร็จสิ้น';
+    if(f==='month'){ const d=new Date(r.ts); return d.getMonth()===m && d.getFullYear()===y; }
+    return true;
+  });
+}
+function dmPopup(r){
+  return '<div style="min-width:220px;font-family:inherit"><b>'+esc(r.id)+'</b> <span class="badge '+badgeOf(r.status)+'">'+esc(r.status)+'</span>'
+    +'<br>📍 '+esc(r.loc)+' (หมู่ '+(esc(r.moo)||'-')+')'
+    +'<br>แจ้งเมื่อ: '+esc(r.date)
+    +(r.crew?'<br>ชุด: '+esc(r.crew):'')
+    +(r.done?'<br>เสร็จเมื่อ: '+esc(r.done):'')
+    +'<div class="rowbtn" style="margin-top:8px"><button class="btn bn" onclick="openView('+jq(r.id)+')">ดูรายละเอียด</button></div></div>';
+}
+function refreshDashPins(fit){
+  if(!dashMap||!dashGrp) return;
+  dashGrp.clearLayers();
+  const list=dmPicked(), pts=[]; let miss=0;
+  list.forEach(function(r){
+    const ll=dmLL(r); if(!ll){ miss++; return; }
+    pts.push(ll);
+    const old = DM_OPEN.indexOf(r.status)>=0 && ageDays(r)>=OLD_DAYS;
+    const m=L.circleMarker(ll,{radius:11,color:old?'#C9A227':'#fff',weight:old?4:3,fillColor:dmColor(r.status),fillOpacity:1});
+    m.bindTooltip(r.id+' · '+(r.loc||''));
+    m.bindPopup(dmPopup(r));
+    dashGrp.addLayer(m);
+  });
+  $('dashMapInfo').textContent = list.length
+    ? 'แสดง '+pts.length+' จุด จาก '+list.length+' เรื่อง'+(miss?' · '+miss+' เรื่องไม่มีพิกัด':'')
+    : 'ไม่มีเรื่องในตัวกรองนี้';
+  if(fit||dashNeedFit){
+    if(pts.length>1) dashMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16});
+    else if(pts.length===1) dashMap.setView(pts[0],16);
+    else dashMap.setView(MAP_DEFAULT,13);
+    if(pts.length) dashNeedFit=false;
   }
 }
 
