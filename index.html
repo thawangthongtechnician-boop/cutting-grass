@@ -642,14 +642,16 @@ function mkLayers(onFail){
     {attribution:'ภาพดาวเทียม © Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:19});
   const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
     {maxNativeZoom:18,maxZoom:19,zIndex:5});
+  const trans=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+    {maxNativeZoom:18,maxZoom:19,zIndex:4});          // ชื่อถนน (ขึ้นกับข้อมูลของ Esri ในพื้นที่นั้น)
   let ok=0,bad=0;
   sat.on('tileload',function(){ ok++; });
   sat.on('tileerror',function(){ bad++; if(bad>=6 && ok===0 && onFail) onFail(); });   // ภาพดาวเทียมไม่มาเลย -> แจ้งผู้ใช้
-  return {osm:osm,sat:sat,lab:lab};
+  return {osm:osm,sat:sat,lab:lab,trans:trans};
 }
 function setSatOn(map,ly,on){
-  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.lab.addTo(map); }
-  else  { map.removeLayer(ly.sat); map.removeLayer(ly.lab); ly.osm.addTo(map); }
+  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.trans.addTo(map); ly.lab.addTo(map); }
+  else  { map.removeLayer(ly.sat); map.removeLayer(ly.trans); map.removeLayer(ly.lab); ly.osm.addTo(map); }
 }
 function satBtn(id,on){ const b=$(id); b.textContent='🛰️ ภาพดาวเทียม: '+(on?'เปิด':'ปิด'); b.classList.toggle('on',on); }
 function satWarn(id){ const m=$(id); m.textContent='โหลดภาพดาวเทียมไม่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) — ลองกดปุ่มปิดแล้วเปิดใหม่'; m.style.display='block'; }
@@ -664,7 +666,7 @@ function initMap(){
   msg.style.display='block'; msg.innerHTML=spinner('กำลังโหลดแผนที่...');
   loadLeaflet().then(()=>{
     if(leafMap) return;
-    leafMap=L.map('map').setView(MAP_DEFAULT,14);
+    leafMap=L.map('map').setView(MAP_DEFAULT,16);
     mapLy=mkLayers(()=>satWarn('satMsg'));
     setSatOn(leafMap,mapLy,satOn);
     msg.style.display='none';
@@ -849,7 +851,7 @@ function openPick(init, cb, orig, title){
   const msg=$('pickMsg'); msg.style.display='block'; msg.innerHTML=spinner('กำลังโหลดแผนที่...');
   loadLeaflet().then(()=>{
     if(!pickMap){
-      pickMap=L.map('pickMap').setView(MAP_DEFAULT,14);
+      pickMap=L.map('pickMap').setView(MAP_DEFAULT,16);
       pickLy=mkLayers(()=>satWarn('pickSatMsg'));
       setSatOn(pickMap,pickLy,pickSat);
       pickMap.on('click',e=>setPick(e.latlng));
@@ -863,7 +865,7 @@ function openPick(init, cb, orig, title){
         pickOrigMk.bindTooltip('ตำแหน่งเดิมที่ได้รับแจ้ง');
       }
       const base=init||orig;
-      if(base) pickMap.setView([base.lat,base.lng],17); else pickMap.setView(MAP_DEFAULT,14);
+      if(base) pickMap.setView([base.lat,base.lng],17); else pickMap.setView(MAP_DEFAULT,16);
       if(init) setPick(init);
     },120);
   }).catch(()=>{

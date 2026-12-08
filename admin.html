@@ -128,6 +128,10 @@ button:disabled{opacity:.6;cursor:wait}
 .mapwrap{position:relative;isolation:isolate;border-radius:12px;overflow:hidden;border:1px solid #e2e7f0}
 #planMap{height:420px;background:#e9edf3}
 #dashMap{height:min(62vh,480px);min-height:320px;background:#e9edf3}
+.dm-lbl{background:rgba(255,255,255,.93)!important;border:1px solid #b9c4d6!important;border-radius:6px!important;padding:1px 7px!important;font:600 12px/1.4 Sarabun,system-ui,sans-serif!important;color:#1B3A6B!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-lbl:before{display:none!important}
+.dm-zoom{background:rgba(255,255,255,.92);border:1px solid #b9c4d6;border-radius:6px;padding:2px 8px;font:600 12px/1.5 Sarabun,system-ui,sans-serif;color:#1B3A6B}
+#dashMap.lblhide .dm-lbl{display:none}
 .mapcard select{padding:7px 10px;border:2px solid var(--line);border-radius:9px;font-size:14px;background:#fff}
 #pickMap{height:min(58vh,480px);min-height:300px;background:#e9edf3}
 .mapmsg{padding:22px;text-align:center;color:var(--muted)}
@@ -203,11 +207,13 @@ button:disabled{opacity:.6;cursor:wait}
           <option value="done">เสร็จสิ้นแล้ว</option>
           <option value="all">ทุกเรื่อง</option></select>
         <button class="btn bo" onclick="refreshDashPins(true)">🎯 ดูทั้งหมด</button>
+        <button class="btn bo" id="btnDashLbl" onclick="toggleDashLbl()">🏷️ ชื่อสถานที่: เปิด</button>
         <button class="btn bo" id="btnDashMap" onclick="toggleDashMap()">ซ่อนแผนที่</button></span></div>
     <div id="dashMapWrap">
       <div class="maplegend"><span><i style="background:#8894a8"></i>รับเรื่อง (รออนุมัติ)</span><span><i style="background:#E08A00"></i>รอชุดรับงาน</span>
         <span><i style="background:#5B7FC7"></i>กำลังดำเนินการ</span><span><i style="background:#1E8E5A"></i>เสร็จสิ้น</span>
-        <span><i style="background:#C23B22"></i>ไม่อนุมัติ / ทำไม่ได้</span><span><i style="background:#fff;box-shadow:0 0 0 3px #C9A227"></i>ขอบทอง = ค้างนาน</span></div>
+        <span><i style="background:#C23B22"></i>ไม่อนุมัติ / ทำไม่ได้</span><span><i style="background:#fff;box-shadow:0 0 0 3px #C9A227"></i>ขอบทอง = ค้างนาน</span>
+        <span style="color:#667">🏷️ ป้ายชื่อซอย/สถานที่ (ที่ประชาชนกรอก) จะแสดงเมื่อซูมเข้าใกล้</span></div>
       <div id="dashMapMsg" class="mapmsg" style="display:none"></div>
       <div class="mapwrap"><div id="dashMap"></div>
         <button class="map-btn" id="btnDashSat" onclick="toggleDashSat()">🛰️ ภาพดาวเทียม: ปิด</button>
@@ -1058,14 +1064,16 @@ function mkLayers(onFail){
     {attribution:'ภาพดาวเทียม © Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:19});
   const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
     {maxNativeZoom:18,maxZoom:19,zIndex:5});
+  const trans=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+    {maxNativeZoom:18,maxZoom:19,zIndex:4});          // ชื่อถนน (ขึ้นกับข้อมูลของ Esri ในพื้นที่นั้น)
   let ok=0,bad=0;
   sat.on('tileload',function(){ ok++; });
   sat.on('tileerror',function(){ bad++; if(bad>=6 && ok===0 && onFail) onFail(); });   // ภาพดาวเทียมไม่มาเลย -> แจ้งผู้ใช้
-  return {osm:osm,sat:sat,lab:lab};
+  return {osm:osm,sat:sat,lab:lab,trans:trans};
 }
 function setSatOn(map,ly,on){
-  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.lab.addTo(map); }
-  else  { map.removeLayer(ly.sat); map.removeLayer(ly.lab); ly.osm.addTo(map); }
+  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.trans.addTo(map); ly.lab.addTo(map); }
+  else  { map.removeLayer(ly.sat); map.removeLayer(ly.trans); map.removeLayer(ly.lab); ly.osm.addTo(map); }
 }
 function satBtn(id,on){ const b=$(id); b.textContent='🛰️ ภาพดาวเทียม: '+(on?'เปิด':'ปิด'); b.classList.toggle('on',on); }
 function satWarn(id){ const m=$(id); m.textContent='โหลดภาพดาวเทียมไม่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) — ลองกดปุ่มปิดแล้วเปิดใหม่'; m.style.display='block'; }
@@ -1079,7 +1087,7 @@ function showPlanMap(){
   planMsg('<div class="spin"></div><br>กำลังโหลดแผนที่...');
   loadLeaflet().then(function(){
     if(planMap) return;
-    planMap=L.map('planMap').setView(MAP_DEFAULT,13);
+    planMap=L.map('planMap').setView(MAP_DEFAULT,15);
     planLy=mkLayers(function(){ satWarn('planSatMsg'); });
     setSatOn(planMap,planLy,planSat);
     planGrp=L.layerGroup().addTo(planMap);
@@ -1126,15 +1134,15 @@ function refreshPlanPins(fit){
     ? 'แสดง '+pts.length+' จาก '+PLANS.length+' แผน'+(miss?' · '+miss+' แผนยังไม่ได้ระบุพิกัด (กด “แก้ไข” แล้วเลือกตำแหน่งจากแผนที่)':'')
     : 'ยังไม่มีแผนงาน';
   if(fit||planNeedFit){
-    if(pts.length>1) planMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16});
-    else if(pts.length===1) planMap.setView(pts[0],16);
-    else planMap.setView(MAP_DEFAULT,13);
+    if(pts.length>1) planMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:18});
+    else if(pts.length===1) planMap.setView(pts[0],17);
+    else planMap.setView(MAP_DEFAULT,15);
     if(pts.length) planNeedFit=false;
   }
 }
 
 /* ---------- แผนที่จุดตัดหญ้าบนแดชบอร์ด (หมุดเรื่องแจ้งตามสถานะ) ---------- */
-let dashMap=null, dashGrp=null, dashLy=null, dashSat=false, dashMapHidden=false, dashNeedFit=true;
+let dashMap=null, dashGrp=null, dashLy=null, dashSat=false, dashMapHidden=false, dashNeedFit=true, dashLbl=true;
 const DM_OPEN=['รับเรื่อง','รอชุดรับงาน','กำลังดำเนินการ'];
 function dmColor(s){ return s==='เสร็จสิ้น'?'#1E8E5A' : s==='กำลังดำเนินการ'?'#5B7FC7' : s==='รอชุดรับงาน'?'#E08A00'
   : (s==='ไม่อนุมัติ'||s==='ไม่สามารถดำเนินการได้')?'#C23B22' : '#8894a8'; }
@@ -1145,10 +1153,15 @@ function showDashMap(){
   dmMsg('<div class="spin"></div><br>กำลังโหลดแผนที่...');
   loadLeaflet().then(function(){
     if(dashMap) return;
-    dashMap=L.map('dashMap').setView(MAP_DEFAULT,13);
+    dashMap=L.map('dashMap').setView(MAP_DEFAULT,15);
     dashLy=mkLayers(function(){ satWarn('dashSatMsg'); });
     setSatOn(dashMap,dashLy,dashSat);
     dashGrp=L.layerGroup().addTo(dashMap);
+    dashMap.on('zoomend',dmZoomCls); dmZoomCls();
+    const zc=L.control({position:'bottomleft'});
+    zc.onAdd=function(){ const d=L.DomUtil.create('div','dm-zoom'); d.id='dmZoomInd'; return d; };
+    zc.addTo(dashMap); dmZoomInd();
+    dashMap.on('zoomend',dmZoomInd);
     dmMsg('');
     setTimeout(function(){ dashMap.invalidateSize(); refreshDashPins(true); },120);
   }).catch(function(){
@@ -1164,6 +1177,17 @@ function toggleDashMap(){
 function toggleDashSat(){
   dashSat=!dashSat; satBtn('btnDashSat',dashSat); $('dashSatMsg').style.display='none';
   if(dashMap && dashLy) setSatOn(dashMap,dashLy,dashSat);
+}
+function dmZoomInd(){
+  const d=$('dmZoomInd'); if(!d||!dashMap) return; const z=dashMap.getZoom();
+  d.textContent='ซูม '+z+(z<16?' · ซูมเข้าเพื่อดูชื่อถนน/ซอย':'');
+}
+function dmZoomTo(lat,lng){ if(dashMap){ dashMap.closePopup(); dashMap.setView([lat,lng],18); } }
+function dmZoomCls(){ if(dashMap) $('dashMap').classList.toggle('lblhide', dashMap.getZoom()<15); }   // ซูมไกลมาก -> ซ่อนป้าย กันรก
+function toggleDashLbl(){
+  dashLbl=!dashLbl;
+  const b=$('btnDashLbl'); b.textContent='🏷️ ชื่อสถานที่: '+(dashLbl?'เปิด':'ปิด'); b.classList.toggle('on',dashLbl);
+  refreshDashPins(false);
 }
 function dmLL(r){ const la=parseFloat(r.lat), lo=parseFloat(r.lng);
   return (isFinite(la)&&isFinite(lo)&&(la||lo)) ? [la,lo] : null; }
@@ -1182,7 +1206,8 @@ function dmPopup(r){
     +'<br>แจ้งเมื่อ: '+esc(r.date)
     +(r.crew?'<br>ชุด: '+esc(r.crew):'')
     +(r.done?'<br>เสร็จเมื่อ: '+esc(r.done):'')
-    +'<div class="rowbtn" style="margin-top:8px"><button class="btn bn" onclick="openView('+jq(r.id)+')">ดูรายละเอียด</button></div></div>';
+    +'<div class="rowbtn" style="margin-top:8px"><button class="btn bn" onclick="openView('+jq(r.id)+')">ดูรายละเอียด</button>'
+    +(dmLL(r)?' <button class="btn bo" onclick="dmZoomTo('+dmLL(r)[0]+','+dmLL(r)[1]+')">🔍 ซูมดูซอย</button>':'')+'</div></div>';
 }
 function refreshDashPins(fit){
   if(!dashMap||!dashGrp) return;
@@ -1193,7 +1218,9 @@ function refreshDashPins(fit){
     pts.push(ll);
     const old = DM_OPEN.indexOf(r.status)>=0 && ageDays(r)>=OLD_DAYS;
     const m=L.circleMarker(ll,{radius:11,color:old?'#C9A227':'#fff',weight:old?4:3,fillColor:dmColor(r.status),fillOpacity:1});
-    m.bindTooltip(r.id+' · '+(r.loc||''));
+    if(dashLbl && r.loc){
+      const txt=String(r.loc); m.bindTooltip(esc(txt.length>30?txt.slice(0,29)+'…':txt),{permanent:true,direction:'right',offset:[13,0],className:'dm-lbl'});
+    } else m.bindTooltip(esc(r.id+' · '+(r.loc||'')));
     m.bindPopup(dmPopup(r));
     dashGrp.addLayer(m);
   });
@@ -1201,11 +1228,12 @@ function refreshDashPins(fit){
     ? 'แสดง '+pts.length+' จุด จาก '+list.length+' เรื่อง'+(miss?' · '+miss+' เรื่องไม่มีพิกัด':'')
     : 'ไม่มีเรื่องในตัวกรองนี้';
   if(fit||dashNeedFit){
-    if(pts.length>1) dashMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16});
-    else if(pts.length===1) dashMap.setView(pts[0],16);
-    else dashMap.setView(MAP_DEFAULT,13);
+    if(pts.length>1) dashMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:18});
+    else if(pts.length===1) dashMap.setView(pts[0],17);
+    else dashMap.setView(MAP_DEFAULT,15);
     if(pts.length) dashNeedFit=false;
   }
+  dmZoomCls();
 }
 
 /* ---------- เลือก/เลื่อนตำแหน่งบนแผนที่ (ใช้ทั้งฟอร์มแผนงาน และหน้าแก้ไขเรื่องแจ้ง) ---------- */
@@ -1227,7 +1255,7 @@ function openPick(init, cb, orig, title){
   const msg=$('pickMsg'); msg.style.display='block'; msg.innerHTML='<div class="spin"></div><br>กำลังโหลดแผนที่...';
   loadLeaflet().then(function(){
     if(!pickMap){
-      pickMap=L.map('pickMap').setView(MAP_DEFAULT,14);
+      pickMap=L.map('pickMap').setView(MAP_DEFAULT,16);
       pickLy=mkLayers(function(){ satWarn('pickSatMsg'); });
       setSatOn(pickMap,pickLy,pickSat);
       pickMap.on('click',function(e){ setPick(e.latlng); });
@@ -1241,7 +1269,7 @@ function openPick(init, cb, orig, title){
         pickOrigMk.bindTooltip('ตำแหน่งเดิมที่ได้รับแจ้ง');
       }
       const base=init||orig;
-      if(base) pickMap.setView([base.lat,base.lng],17); else pickMap.setView(MAP_DEFAULT,14);
+      if(base) pickMap.setView([base.lat,base.lng],17); else pickMap.setView(MAP_DEFAULT,16);
       if(init) setPick(init);
     },120);
   }).catch(function(){

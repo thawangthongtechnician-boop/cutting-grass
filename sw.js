@@ -3,7 +3,7 @@
             ไลบรารี/ฟอนต์จาก CDN = ใช้ที่แคชก่อน
             การเรียก API (script.google.com) และกระเบื้องแผนที่ = ไม่แคชเลย (ข้อมูลต้องสดเสมอ)
    ทุกครั้งที่แก้ไฟล์ในแอป ให้เปลี่ยนเลข VERSION ด้านล่าง เพื่อล้างแคชเก่า */
-const VERSION = 'twt-2026-12-04-1';
+const VERSION = 'twt-2026-12-08-2';
 const SHELL = [
   './', './index.html', './admin.html', './config.js', './gas-shim.js', './pwa.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
