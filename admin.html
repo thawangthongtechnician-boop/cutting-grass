@@ -156,6 +156,13 @@ button:disabled{opacity:.6;cursor:wait}
 .bk-d b{color:var(--navy)}
 .bk-d .mut{color:var(--muted)}
 </style>
+<style>
+.road-sw{background:rgba(255,255,255,.95);border:1px solid #b9c4d6;border-radius:8px;padding:4px 6px;display:flex;align-items:center;gap:4px;font:600 12px/1.4 Sarabun,system-ui,sans-serif;color:#1B3A6B;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.road-sw button{border:1px solid #b9c4d6;background:#fff;color:#1B3A6B;border-radius:6px;padding:3px 9px;margin:0;min-height:0;height:auto;width:auto;font:700 12px Sarabun,system-ui,sans-serif;cursor:pointer}
+.road-sw button.on{background:#1B3A6B;color:#fff;border-color:#1B3A6B}
+.rem{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;font-size:15px;cursor:pointer}
+.rem input{width:20px;height:20px;margin:0;flex:none}
+</style>
 </head>
 <body>
 <div id="verBanner"><span id="verMsg"></span><b onclick="this.parentNode.style.display='none'">✕</b></div>
@@ -168,6 +175,7 @@ button:disabled{opacity:.6;cursor:wait}
     <p class="sub">เทศบาลตำบลท่าวังทอง</p>
     <label>ชื่อผู้ใช้</label><input id="lgU" placeholder="username">
     <label>รหัสผ่าน</label><input id="lgP" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <label class="rem"><input type="checkbox" id="lgRem" checked> จดจำการเข้าสู่ระบบไว้ 10 วัน</label>
     <p id="lgMsg" style="color:var(--red);font-size:15px;margin-top:10px"></p>
     <button class="fullbtn bn" id="btnLogin" onclick="doLogin()">เข้าสู่ระบบ</button>
     <a id="homeLink" class="fullbtn" style="display:none;background:#e6ebf3;color:var(--navy);margin-top:8px" target="_top" href="#">← กลับหน้าประชาชน</a>
@@ -481,7 +489,7 @@ let TOKEN='', ME=null, ALL=[], PLANS=[], USERS=[], CREWS=['ชุดที่ 1'
 /* ============================================================
    ตรวจเวอร์ชัน + แจ้งข้อผิดพลาดบนหน้าจอ (ช่วยให้รู้ทันทีถ้าวางไฟล์ไม่ครบ หรือยังไม่ได้ Deploy เวอร์ชันใหม่)
    ============================================================ */
-const HTML_VERSION='2026-12-03-PWA';
+const HTML_VERSION='2026-12-08-PWA2';
 function showBanner(msg){
   const b=document.getElementById('verBanner'), m=document.getElementById('verMsg'); if(!b||!m) return;
   m.textContent=msg; b.style.display='block';
@@ -543,7 +551,7 @@ function doLogin(){
   if(!lgU.value.trim()){lgMsg.textContent='กรุณากรอกชื่อผู้ใช้';return}
   const b=$('btnLogin'); b.disabled=true;
   lgMsg.textContent='กำลังตรวจสอบ...';
-  gs('login',[lgU.value.trim(), lgP.value], r=>{
+  gs('login',[lgU.value.trim(), lgP.value, $('lgRem').checked], r=>{
     b.disabled=false;
     if(!r||!r.ok){lgMsg.textContent=(r&&r.msg)||'เข้าสู่ระบบไม่สำเร็จ';return}
     if(r.role==='crew'){
@@ -554,7 +562,7 @@ function doLogin(){
 }
 // เข้าสู่หน้าจัดการ (ใช้ทั้งตอนกรอกรหัสเอง และตอนส่งต่อเซสชันมาจากหน้าแรก)
 function enterApp(r){
-  TOKEN=r.token; ME=r; lgMsg.textContent=''; lgP.value='';
+  TOKEN=r.token; ME=r; TWT_SESSION.save(r); lgMsg.textContent=''; lgP.value='';
   $('gate').style.display='none'; $('app').style.display='block';
   meName.textContent=r.name;
   meRole.textContent='สิทธิ์: '+(r.role==='admin'?'แอดมิน':'เจ้าหน้าที่');
@@ -566,6 +574,7 @@ function enterApp(r){
 }
 // กลับไปหน้าล็อกอินโดยไม่ต้องโหลดหน้าใหม่ (location.pathname ใช้ไม่ได้ใน iframe ของ Apps Script)
 function toGate(msg){
+  TWT_SESSION.clear();
   TOKEN='';ME=null;ALL=[];PLANS=[];USERS=[];
   ['allTb','pendTb','planTb','userTb','crewTb'].forEach(id=>{$(id).innerHTML=''});
   pv.innerHTML='';
@@ -1060,6 +1069,9 @@ const MAP_DEFAULT=[19.1664,99.9032];
 // พื้นแผนที่ 2 แบบ: OSM (ปกติ) และภาพดาวเทียม Esri + ชื่อสถานที่/ถนนซ้อนทับ (เปิด/ปิดได้ด้วยปุ่ม)
 function mkLayers(onFail){
   const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19});
+  const esri=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    {attribution:'แผนที่ © Esri, HERE, Garmin, © OpenStreetMap contributors',maxNativeZoom:18,maxZoom:19});   // แผนที่ถนนที่มีชื่อซอยละเอียดกว่า
+  let style='esri'; try{ if(localStorage.getItem('twt_road')==='osm') style='osm'; }catch(e){}
   const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     {attribution:'ภาพดาวเทียม © Esri, Maxar, Earthstar Geographics',maxNativeZoom:18,maxZoom:19});
   const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
@@ -1069,11 +1081,33 @@ function mkLayers(onFail){
   let ok=0,bad=0;
   sat.on('tileload',function(){ ok++; });
   sat.on('tileerror',function(){ bad++; if(bad>=6 && ok===0 && onFail) onFail(); });   // ภาพดาวเทียมไม่มาเลย -> แจ้งผู้ใช้
-  return {osm:osm,sat:sat,lab:lab,trans:trans};
+  return {osm:osm,esri:esri,style:style,sel:false,sat:sat,lab:lab,trans:trans};
 }
 function setSatOn(map,ly,on){
-  if(on){ map.removeLayer(ly.osm); ly.sat.addTo(map); ly.trans.addTo(map); ly.lab.addTo(map); }
-  else  { map.removeLayer(ly.sat); map.removeLayer(ly.trans); map.removeLayer(ly.lab); ly.osm.addTo(map); }
+  ly.sel=!!on;
+  [ly.osm,ly.esri,ly.sat,ly.trans,ly.lab].forEach(function(l){ if(map.hasLayer(l)) map.removeLayer(l); });
+  if(on){ ly.sat.addTo(map); ly.trans.addTo(map); ly.lab.addTo(map); }
+  else  { (ly.style==='osm'?ly.osm:ly.esri).addTo(map); }
+  roadSw(map,ly);
+}
+// ปุ่มเลือกแบบแผนที่ถนน (Esri / OSM) มุมขวาบน — จำค่าที่เลือกไว้ในเครื่อง
+function roadSw(map,ly){
+  if(!map._roadSw){
+    const c=L.control({position:'topright'});
+    c.onAdd=function(){
+      const d=L.DomUtil.create('div','road-sw'); L.DomEvent.disableClickPropagation(d);
+      d.innerHTML='<span>แผนที่ถนน:</span><button type="button" data-s="esri">Esri</button><button type="button" data-s="osm">OSM</button>';
+      d.addEventListener('click',function(e){
+        const s=e.target && e.target.getAttribute && e.target.getAttribute('data-s'); if(!s) return;
+        ly.style=s; try{ localStorage.setItem('twt_road',s); }catch(x){}
+        setSatOn(map,ly,ly.sel);
+      });
+      map._roadSwEl=d; return d;
+    };
+    c.addTo(map); map._roadSw=c;
+  }
+  const d=map._roadSwEl; d.style.display=ly.sel?'none':'flex';
+  Array.prototype.forEach.call(d.querySelectorAll('button'),function(b){ b.classList.toggle('on',b.getAttribute('data-s')===ly.style); });
 }
 function satBtn(id,on){ const b=$(id); b.textContent='🛰️ ภาพดาวเทียม: '+(on?'เปิด':'ปิด'); b.classList.toggle('on',on); }
 function satWarn(id){ const m=$(id); m.textContent='โหลดภาพดาวเทียมไม่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก) — ลองกดปุ่มปิดแล้วเปิดใหม่'; m.style.display='block'; }
@@ -1311,6 +1345,16 @@ function pickApply(){
     const code=window.__HANDOFF; window.__HANDOFF='';
     lgMsg.textContent='กำลังเข้าสู่ระบบ...';
     gs('redeemHandoff',[code],function(r){ if(r&&r.ok) enterApp(r); else lgMsg.textContent=''; },function(){ lgMsg.textContent=''; });
+  } else {
+    // เคยล็อกอินและจดจำไว้ (ไม่เกิน 10 วัน) -> เข้าหน้าจัดการอัตโนมัติ ไม่ต้องกรอกรหัสใหม่
+    const S=TWT_SESSION.load();
+    if(S){
+      lgMsg.style.color='var(--ink,#334)'; lgMsg.textContent='กำลังเข้าสู่ระบบ...';
+      gs('restoreSession',[S.token],function(r){
+        lgMsg.style.color=''; lgMsg.textContent='';
+        if(r && r.ok && r.role!=='crew') enterApp(r); else TWT_SESSION.clear();
+      },function(e){ lgMsg.style.color=''; lgMsg.textContent='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วโหลดหน้าใหม่'; });
+    }
   }
   gs('getAppUrl',[],function(u){
     APP_URL=u||'';

@@ -84,4 +84,22 @@
 
   window.google = window.google || {};
   window.google.script = { run: runner(null, null) };
+
+  /* จำการเข้าสู่ระบบ: เก็บเฉพาะโทเค็นใน localStorage (หน้าแรกและหน้าจัดการใช้ร่วมกัน) — ถูกต้องหรือไม่ให้เซิร์ฟเวอร์ตัดสินเสมอ
+     เซิร์ฟเวอร์ตั้งอายุ 10 วันนับจากวันที่ล็อกอิน; t ฝั่งนี้เป็นแค่ตัวกรองเบื้องต้น */
+  var SKEY = 'twt_session_v1', MAXAGE = 10 * 86400000;
+  function readS(){ try{ return JSON.parse(localStorage.getItem(SKEY) || 'null'); }catch(e){ return null; } }
+  window.TWT_SESSION = {
+    save: function(r){
+      if(!r || !r.token || !r.remember) return;
+      var cur = readS(), t = (cur && cur.token === r.token && cur.t) ? cur.t : Date.now();   // ไม่ต่ออายุเอง
+      try{ localStorage.setItem(SKEY, JSON.stringify({token: r.token, t: t})); }catch(e){}
+    },
+    load: function(){
+      var s = readS();
+      if(s && s.token && s.t && Date.now() - s.t < MAXAGE) return s;
+      this.clear(); return null;
+    },
+    clear: function(){ try{ localStorage.removeItem(SKEY); }catch(e){} }
+  };
 })();
