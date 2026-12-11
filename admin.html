@@ -130,6 +130,15 @@ button:disabled{opacity:.6;cursor:wait}
 #dashMap{height:min(62vh,480px);min-height:320px;background:#e9edf3}
 .dm-lbl{background:rgba(255,255,255,.93)!important;border:1px solid #b9c4d6!important;border-radius:6px!important;padding:1px 7px!important;font:600 12px/1.4 Sarabun,system-ui,sans-serif!important;color:#1B3A6B!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-lbl:before{display:none!important}
+.dm-range{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0 4px}
+.dm-range label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:#445;margin:0}
+.dm-range input,.dm-range select{width:auto;min-width:150px;padding:7px 10px;border:2px solid var(--line);border-radius:9px;font-size:14px;background:#fff;margin:0}
+.dm-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 10px}
+.dm-head{flex:1 1 100%;font-size:15px;font-weight:600;color:#1B3A6B}
+.dm-head b{font-size:18px}
+.dm-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:#f1f4f9;border:1px solid #d5dce8;font-size:14px;font-weight:600}
+.dm-chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dm-chip b{font-size:16px}
 .dm-zoom{background:rgba(255,255,255,.92);border:1px solid #b9c4d6;border-radius:6px;padding:2px 8px;font:600 12px/1.5 Sarabun,system-ui,sans-serif;color:#1B3A6B}
 #dashMap.lblhide .dm-lbl{display:none}
 .mapcard select{padding:7px 10px;border:2px solid var(--line);border-radius:9px;font-size:14px;background:#fff}
@@ -211,13 +220,21 @@ button:disabled{opacity:.6;cursor:wait}
       <span style="margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <select id="dmFilter" onchange="refreshDashPins(true)">
           <option value="open">งานค้าง (ยังไม่เสร็จสิ้น)</option>
-          <option value="month">เรื่องที่แจ้งเดือนนี้</option>
           <option value="done">เสร็จสิ้นแล้ว</option>
-          <option value="all">ทุกเรื่อง</option></select>
+          <option value="all">ทุกสถานะ</option></select>
         <button class="btn bo" onclick="refreshDashPins(true)">🎯 ดูทั้งหมด</button>
         <button class="btn bo" id="btnDashLbl" onclick="toggleDashLbl()">🏷️ ชื่อสถานที่: เปิด</button>
         <button class="btn bo" id="btnDashMap" onclick="toggleDashMap()">ซ่อนแผนที่</button></span></div>
     <div id="dashMapWrap">
+      <div class="dm-range">
+        <label>นับตาม<select id="dmBasis" onchange="dmRangeChanged()">
+          <option value="ts">วันที่แจ้งเรื่อง</option><option value="done">วันที่งานเสร็จ</option></select></label>
+        <label>เดือน<select id="dmMonth" onchange="dmMonthPicked()"></select></label>
+        <label>ตั้งแต่วันที่<input type="date" id="dmFrom" onchange="dmDatePicked()"></label>
+        <label>ถึงวันที่<input type="date" id="dmTo" onchange="dmDatePicked()"></label>
+        <button class="btn bo" onclick="dmClearRange()">ล้างช่วงเวลา</button>
+      </div>
+      <div class="dm-sum" id="dmSummary"></div>
       <div class="maplegend"><span><i style="background:#8894a8"></i>รับเรื่อง (รออนุมัติ)</span><span><i style="background:#E08A00"></i>รอชุดรับงาน</span>
         <span><i style="background:#5B7FC7"></i>กำลังดำเนินการ</span><span><i style="background:#1E8E5A"></i>เสร็จสิ้น</span>
         <span><i style="background:#C23B22"></i>ไม่อนุมัติ / ทำไม่ได้</span><span><i style="background:#fff;box-shadow:0 0 0 3px #C9A227"></i>ขอบทอง = ค้างนาน</span>
@@ -1182,6 +1199,7 @@ function dmColor(s){ return s==='เสร็จสิ้น'?'#1E8E5A' : s==='�
   : (s==='ไม่อนุมัติ'||s==='ไม่สามารถดำเนินการได้')?'#C23B22' : '#8894a8'; }
 function dmMsg(html){ const m=$('dashMapMsg'); m.style.display=html?'block':'none'; m.innerHTML=html||''; }
 function showDashMap(){
+  dmBuildMonths(); dmRenderSummary();
   if(dashMapHidden) return;
   if(dashMap){ dashMap.invalidateSize(); refreshDashPins(false); return; }
   dmMsg('<div class="spin"></div><br>กำลังโหลดแผนที่...');
@@ -1225,12 +1243,79 @@ function toggleDashLbl(){
 }
 function dmLL(r){ const la=parseFloat(r.lat), lo=parseFloat(r.lng);
   return (isFinite(la)&&isFinite(lo)&&(la||lo)) ? [la,lo] : null; }
-function dmPicked(){
-  const f=dmFilter.value, now=new Date(), m=now.getMonth(), y=now.getFullYear();
+/* ---------- กำหนดช่วงเวลา: เดือน / ตั้งแต่วันที่-ถึงวันที่ / นับตามวันที่แจ้ง หรือวันที่งานเสร็จ ---------- */
+function dmBuildMonths(){
+  const sel=$('dmMonth'); if(!sel) return;
+  const keep=sel.value, now=new Date();
+  let minTs=now.getTime(); ALL.forEach(function(r){ if(r.ts && r.ts<minTs) minTs=r.ts; });
+  const f=new Date(minTs), lim=new Date(now.getFullYear()-3,now.getMonth(),1);       // ย้อนหลังไม่เกิน 36 เดือน
+  const stop=Math.max(new Date(f.getFullYear(),f.getMonth(),1).getTime(), lim.getTime());
+  let y=now.getFullYear(), m=now.getMonth(), html='<option value="">— ระบุเอง / ทุกช่วง —</option>';
+  while(new Date(y,m,1).getTime()>=stop){
+    html+='<option value="'+y+'-'+String(m+1).padStart(2,'0')+'">'+TH_FULL[m]+' '+(y+543)+'</option>';
+    if(--m<0){ m=11; y--; }
+  }
+  sel.innerHTML=html; sel.value=keep||'';
+}
+function dmBounds(){
+  function p(v,end){ if(!v) return null; const q=v.split('-').map(Number);
+    return end ? new Date(q[0],q[1]-1,q[2],23,59,59,999).getTime() : new Date(q[0],q[1]-1,q[2],0,0,0,0).getTime(); }
+  return {lo:p(dmFrom.value,false), hi:p(dmTo.value,true)};
+}
+function dmByDate(){                                   // เรื่องที่อยู่ในช่วงเวลาที่เลือก (ยังไม่กรองสถานะ)
+  const b=dmBounds(), byDone=dmBasis.value==='done';
   return ALL.filter(function(r){
-    if(f==='open')  return DM_OPEN.indexOf(r.status)>=0;
-    if(f==='done')  return r.status==='เสร็จสิ้น';
-    if(f==='month'){ const d=new Date(r.ts); return d.getMonth()===m && d.getFullYear()===y; }
+    const t = byDone ? (Number(r.doneTs)||0) : (Number(r.ts)||0);
+    if(byDone && !t) return false;
+    if(b.lo!==null && t<b.lo) return false;
+    if(b.hi!==null && t>b.hi) return false;
+    return true;
+  });
+}
+function dmMonthPicked(){
+  const v=dmMonth.value;
+  if(!v){ dmFrom.value=''; dmTo.value=''; }
+  else{ const q=v.split('-').map(Number); dmFrom.value=v+'-01'; dmTo.value=v+'-'+String(new Date(q[0],q[1],0).getDate()).padStart(2,'0'); }
+  dmRangeChanged();
+}
+function dmDatePicked(){
+  dmMonth.value='';
+  if(dmFrom.value && dmTo.value && dmFrom.value>dmTo.value){ const t=dmFrom.value; dmFrom.value=dmTo.value; dmTo.value=t; }   // กรอกกลับด้าน -> สลับให้
+  dmRangeChanged();
+}
+function dmRangeChanged(){
+  // ค่าเริ่มต้น "งานค้าง" จะไม่เห็นงานที่เสร็จแล้ว — เมื่อกำหนดช่วงเวลาให้เปลี่ยนเป็น "ทุกสถานะ" เพื่อให้เห็นครบ
+  if(dmFilter.value==='open' && (dmFrom.value||dmTo.value||dmBasis.value==='done')) dmFilter.value='all';
+  refreshDashPins(true);
+}
+function dmClearRange(){ dmMonth.value=''; dmFrom.value=''; dmTo.value=''; dmBasis.value='ts'; refreshDashPins(true); }
+function dmRenderSummary(){
+  const box=$('dmSummary'); if(!box) return;
+  const list=dmByDate(), c={}, b=dmBounds(), byDone=dmBasis.value==='done';
+  list.forEach(function(r){
+    const k=(r.status==='ไม่อนุมัติ'||r.status==='ไม่สามารถดำเนินการได้')?'ไม่ผ่าน':r.status;
+    c[k]=(c[k]||0)+1;
+  });
+  const range=(b.lo===null&&b.hi===null) ? 'ทุกช่วงเวลา'
+    : (b.lo!==null?thDate(new Date(b.lo)):'เริ่มแรก')+' – '+(b.hi!==null?thDate(new Date(b.hi)):'ปัจจุบัน');
+  const done=c['เสร็จสิ้น']||0, total=list.length;
+  let h;
+  if(byDone) h='<div class="dm-head">📅 '+esc(range)+' · ✅ งานที่ทำเสร็จในช่วงนี้ <b>'+done+'</b> งาน</div>';
+  else{
+    h='<div class="dm-head">📅 '+esc(range)+' · เรื่องที่แจ้ง <b>'+total+'</b> เรื่อง · <span style="color:#1E8E5A">✅ ทำเสร็จแล้ว <b>'+done+'</b> งาน'
+      +(total?' ('+Math.round(done*100/total)+'%)':'')+'</span></div>';
+    [['รับเรื่อง (รออนุมัติ)','#8894a8','รับเรื่อง'],['รอชุดรับงาน','#E08A00','รอชุดรับงาน'],['กำลังดำเนินการ','#5B7FC7','กำลังดำเนินการ'],
+     ['เสร็จสิ้น','#1E8E5A','เสร็จสิ้น'],['ไม่อนุมัติ / ทำไม่ได้','#C23B22','ไม่ผ่าน']].forEach(function(x){
+      h+='<span class="dm-chip"><i style="background:'+x[1]+'"></i>'+x[0]+' <b>'+(c[x[2]]||0)+'</b></span>';
+    });
+  }
+  box.innerHTML=h;
+}
+function dmPicked(){
+  const f=dmFilter.value;
+  return dmByDate().filter(function(r){
+    if(f==='open') return DM_OPEN.indexOf(r.status)>=0;
+    if(f==='done') return r.status==='เสร็จสิ้น';
     return true;
   });
 }
@@ -1244,6 +1329,7 @@ function dmPopup(r){
     +(dmLL(r)?' <button class="btn bo" onclick="dmZoomTo('+dmLL(r)[0]+','+dmLL(r)[1]+')">🔍 ซูมดูซอย</button>':'')+'</div></div>';
 }
 function refreshDashPins(fit){
+  dmRenderSummary();
   if(!dashMap||!dashGrp) return;
   dashGrp.clearLayers();
   const list=dmPicked(), pts=[]; let miss=0;
