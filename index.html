@@ -121,6 +121,9 @@ label.fullbtn{display:block;text-align:center}
 .road-sw button.on{background:#1B3A6B;color:#fff;border-color:#1B3A6B}
 .rem{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;font-size:15px;cursor:pointer}
 .rem input{width:20px;height:20px;margin:0;flex:none}
+.mapfilter{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.mapfilter select{flex:1;min-width:0;width:auto;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font-size:15px;background:#fff;margin:0}
+.mapinfo{padding:6px 16px;font-size:13px;color:#667;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -233,6 +236,9 @@ label.fullbtn{display:block;text-align:center}
     <span><i style="background:#1E8E5A"></i>เสร็จสิ้น</span>
     <span><i style="background:#C23B22"></i>ทำไม่ได้</span>
   </div>
+  <div class="mapfilter"><label for="mapMonth">📅 แสดง</label>
+    <select id="mapMonth" onchange="loadMapPins(true)"><option value="">ล่าสุด (งานที่ทำเสร็จแล้วแสดง 30 วัน)</option></select></div>
+  <div class="mapinfo" id="mapInfo"></div>
   <div id="mapMsg" style="display:none"></div>
   <div id="mapWrap">
     <div id="map"></div>
@@ -336,7 +342,7 @@ label.fullbtn{display:block;text-align:center}
 /* ============================================================
    ตรวจเวอร์ชัน + แจ้งข้อผิดพลาดบนหน้าจอ (ช่วยให้รู้ทันทีถ้าวางไฟล์ไม่ครบ หรือยังไม่ได้ Deploy เวอร์ชันใหม่)
    ============================================================ */
-const HTML_VERSION='2026-12-08-PWA2';
+const HTML_VERSION='2026-12-11-PWA3';
 function showBanner(msg){
   const b=document.getElementById('verBanner'), m=document.getElementById('verMsg'); if(!b||!m) return;
   m.textContent=msg; b.style.display='block';
@@ -693,6 +699,39 @@ function toggleSat(){
   satOn=!satOn; satBtn('btnSat',satOn); $('satMsg').style.display='none';
   if(leafMap && mapLy) setSatOn(leafMap,mapLy,satOn);     // ถ้าแผนที่ยังโหลดไม่เสร็จ จะใช้ค่านี้ตอนสร้างแผนที่
 }
+/* ---------- จุดบนแผนที่: ค่าเริ่มต้น = งานค้าง + งานที่ดำเนินการแล้วภายใน 30 วัน / เลือกเดือนเพื่อดูย้อนหลัง ---------- */
+let pinGrp=null;
+const MAP_TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function mapPinErr(e){ const m=$('mapMsg'); m.style.display='block'; m.textContent='โหลดจุดบนแผนที่ไม่สำเร็จ: '+errMsg(e); $('mapInfo').textContent=''; }
+function loadMapPins(fit){
+  const ym=$('mapMonth').value;
+  $('mapInfo').textContent='กำลังโหลดจุด...'; $('mapMsg').style.display='none';
+  gs('getMapView',[ym], v=>drawMapPins(v||{pins:[]},ym,fit), e=>{
+    if(/ไม่รู้จักคำสั่ง/.test(errMsg(e))) gs('getMapPins',[], p=>drawMapPins({pins:p||[]},'',fit), mapPinErr);   // เซิร์ฟเวอร์ยังไม่อัปเดต
+    else mapPinErr(e);
+  });
+}
+function drawMapPins(v,ym,fit){
+  if(!leafMap) return;
+  if(pinGrp) pinGrp.clearLayers(); else pinGrp=L.layerGroup().addTo(leafMap);
+  const pts=[];
+  (v.pins||[]).forEach(p=>{
+    if(!isFinite(p.lat)||!isFinite(p.lng)) return;
+    pts.push([p.lat,p.lng]);
+    L.circleMarker([p.lat,p.lng],{radius:11,color:'#fff',weight:2,fillColor:PIN_COLOR[p.status]||'#8894a8',fillOpacity:1}).addTo(pinGrp)
+     .bindPopup(`<b>${esc(p.id)}</b><br>${esc(p.loc)}<br>${esc(p.moo)}<br>สถานะ: ${esc(p.status)}${p.done?'<br>เสร็จ '+esc(p.done):''}`);
+  });
+  if(v.months){                                           // รายการเดือนที่มีงานเสร็จ (เลือกดูย้อนหลัง)
+    let h='<option value="">ล่าสุด (งานที่ทำเสร็จแล้วแสดง '+(v.days||30)+' วัน)</option>';
+    v.months.forEach(k=>{ const q=k.split('-').map(Number); h+='<option value="'+k+'">งานที่เสร็จเมื่อ '+MAP_TH_M[q[1]-1]+' '+(q[0]+543)+'</option>'; });
+    const sel=$('mapMonth'); sel.innerHTML=h; sel.value=ym||'';
+    if(sel.value!==(ym||'')) sel.value='';
+  }
+  $('mapInfo').textContent = ym
+    ? (pts.length ? 'งานที่ทำเสร็จในเดือนที่เลือก '+pts.length+' จุด (ไม่รวมงานค้าง)' : 'ไม่มีงานที่ทำเสร็จในเดือนนี้')
+    : 'แสดง '+pts.length+' จุด · งานที่ทำเสร็จแล้วแสดง '+(v.days||30)+' วัน หลังจากนั้นดูย้อนหลังได้จากช่องด้านบน';
+  if(fit && pts.length) leafMap.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:17});
+}
 function initMap(){
   if(leafMap){ leafMap.invalidateSize(); return; }
   const msg=$('mapMsg');
@@ -704,14 +743,7 @@ function initMap(){
     setSatOn(leafMap,mapLy,satOn);
     msg.style.display='none';
     setTimeout(()=>leafMap.invalidateSize(),300);
-    gs('getMapPins',[],pins=>{
-      (pins||[]).forEach(p=>{
-        if(!isFinite(p.lat)||!isFinite(p.lng)) return;
-        L.circleMarker([p.lat,p.lng],{radius:11,color:'#fff',weight:2,
-          fillColor:PIN_COLOR[p.status]||'#8894a8',fillOpacity:1}).addTo(leafMap)
-         .bindPopup(`<b>${esc(p.id)}</b><br>${esc(p.loc)}<br>${esc(p.moo)}<br>สถานะ: ${esc(p.status)}${p.done?'<br>เสร็จ '+esc(p.done):''}`);
-      });
-    }, e=>{ msg.style.display='block'; msg.textContent='โหลดจุดบนแผนที่ไม่สำเร็จ: '+errMsg(e); });
+    loadMapPins(false);
   }).catch(()=>{
     msg.innerHTML='ไม่สามารถโหลดแผนที่ได้ (อินเทอร์เน็ตช้าหรือถูกบล็อก)'+
       '<button class="fullbtn grn" onclick="initMap()">🔄 ลองใหม่</button>';
